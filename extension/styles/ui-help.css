@@ -1,0 +1,69 @@
+#sigma-help {
+  --guide-surface:var(--bg-1);
+  --guide-rail:color-mix(in srgb,var(--guide-surface) 96%,var(--text));
+  --guide-active:color-mix(in srgb,var(--guide-surface) 88%,var(--accent));
+  margin:auto; padding:0; width:min(890px,calc(100vw - 32px)); height:min(686px,calc(100dvh - 40px));
+  max-height:100dvh; max-width:100vw; overflow:hidden; border:1px solid var(--border);
+  color:var(--text); background:var(--guide-surface); border-radius:14px;
+  font:13px/1.5 var(--sans); box-shadow:0 16px 64px #06132c45;
+}
+#sigma-help[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+#sigma-help::backdrop {background:#07132980;backdrop-filter:blur(3px)}
+#sigma-help .help-heading, #sigma-help .help-heading div, #sigma-help button, #sigma-help label {display:flex;align-items:center}
+#sigma-help .help-heading {justify-content:space-between; gap:10px; padding:13px 17px 13px 22px; border-bottom:1px solid var(--border)}
+#sigma-help .help-heading div {gap:13px}
+#sigma-help .help-heading h2 {color:var(--text);font:650 17px/1.3 var(--sans);letter-spacing:-.03em;margin:0;text-transform:none}
+#sigma-help .help-heading span {font-size:11.5px;color:var(--text-dim);padding-left:12px;border-left:1px solid var(--border)}
+#sigma-help .help-layout {display:grid;grid-template-columns:227px minmax(0,1fr);min-height:0}
+#sigma-help nav {display:flex;flex-direction:column;background:var(--guide-rail);border-right:1px solid var(--border);min-height:0;padding:15px 11px;gap:13px}
+#sigma-help button {gap:11px;cursor:pointer;background:none;color:var(--text-dim);font:inherit;font-weight:550;letter-spacing:normal;text-transform:none;padding:0 10px;min-height:38px;border:0;border-radius:6px;text-align:left}
+#sigma-help button[hidden] {display:none}
+#sigma-help button:hover {background:color-mix(in srgb,var(--guide-surface) 90%,var(--text))}
+#sigma-help button[aria-current=true] {color:var(--accent);background:var(--guide-active);font-weight:650}
+#sigma-help button svg {flex:none}
+#sigma-help #sigma-help-close {width:33px;min-height:33px;justify-content:center;padding:0}
+#sigma-help #sigma-help-close svg {width:21px;height:21px}
+#sigma-help label {position:relative;flex-shrink:0;gap:0;margin:0}
+#sigma-help label svg {position:absolute;left:10px;color:var(--text-dim);pointer-events:none}
+#sigma-help input, #sigma-help select {display:block;font:inherit;width:100%;min-width:0;min-height:36px;padding:7px 8px 7px 33px;color:var(--text);background:var(--guide-surface);border-radius:6px;border:1px solid var(--border)}
+#sigma-help input::placeholder {color:var(--text-dim)}
+#sigma-help select {display:none}
+#sigma-help .help-topics {min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#sigma-help .help-topics h3 {margin:0 10px 5px;font:650 11px/1.4 var(--sans);color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em}
+#sigma-help .help-topics button {width:100%}
+#sigma-help :is(button,article,input,select):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+#sigma-help article {min-height:0;overflow:auto;padding:24px 30px 30px;color:var(--text-dim);font-size:14px;line-height:1.6;scrollbar-gutter:stable;overscroll-behavior:contain}
+#sigma-help article h3 {margin:0 0 14px;color:var(--text);font-size:22px;letter-spacing:-.035em;text-transform:none;line-height:1.25}
+#sigma-help article p {margin:0 0 14px}
+#sigma-help article b, #sigma-help dt {color:var(--text);font-weight:650}
+#sigma-help ol {list-style:none;padding:0;counter-reset:guide;margin:18px 0 0}
+#sigma-help li {counter-increment:guide;position:relative;padding-left:35px;margin:0 0 15px}
+#sigma-help li::before {content:counter(guide);position:absolute;left:0;top:1px;display:grid;place-items:center;width:23px;height:23px;font-size:12px;font-weight:650;color:var(--accent);background:var(--guide-active);border-radius:50%}
+#sigma-help dt {margin-top:16px}
+#sigma-help dd {margin:3px 0 0}
+#sigma-help aside {margin-top:20px;padding:12px 14px;color:var(--text);background:var(--guide-active);border-left:3px solid var(--accent);font-size:13px;border-radius:3px 6px 6px 3px}
+#sigma-help kbd {padding:2px 6px;border:1px solid var(--border);border-bottom-width:2px;background:var(--guide-rail);border-radius:5px;font:600 12px/1.2 ui-monospace,monospace}
+@media (max-width:675px), (max-height:455px) {
+  #sigma-help {width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:11px}
+  #sigma-help .help-heading {padding:7px 10px 7px 15px}
+  #sigma-help .help-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #sigma-help nav {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);padding:10px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--border)}
+  #sigma-help .help-topics {display:none}
+  #sigma-help select {display:block;appearance:auto;padding:5px 7px;font-weight:600}
+  #sigma-help article {padding:15px 16px 20px;font-size:13.5px;scrollbar-gutter:auto}
+  #sigma-help article h3 {font-size:19px}
+}
+@media(max-width:425px) {
+  #sigma-help .help-heading span {display:none}
+  #sigma-help nav {grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes sigma-help-appear {from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:none}}
+  #sigma-help[open] {animation:sigma-help-appear .14s ease-out}
+}
+#sigma-help mark {background:#ffe19c;color:#35290f;border-radius:2px}
+
+@media(pointer:coarse) {
+  #sigma-help :is(input,select,button),#sigma-help #sigma-help-close {min-height:44px}
+  #sigma-help #sigma-help-close {width:44px}
+}

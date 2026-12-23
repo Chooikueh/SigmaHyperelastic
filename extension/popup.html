@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigma · Soft robotics workbench</title>
+<link rel="stylesheet" href="styles/visual-theme.css">
+</head>
+<body class="sigma-popup">
+  <header>
+    <div class="brand">
+      <span class="glyph" aria-hidden="true">Σ</span>
+      <div><div class="name">SIGMA</div><div class="creator">Soft actuator solver</div></div>
+      <span id="version"></span>
+    </div>
+    <!-- A schematic bent strip and its reference line, with no numerical data. -->
+    <svg class="diagram" viewBox="0 0 352 118" aria-hidden="true" fill="none">
+      <defs>
+        <pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="7" cy="5" r=".8" fill="#2d4262"/></pattern>
+        <linearGradient id="field" x1="0" x2="1" y1="0" y2="0">
+          <stop stop-color="#374acf"/><stop offset=".28" stop-color="#207ef7"/><stop offset=".56" stop-color="#10bfd1"/><stop offset=".75" stop-color="#89deb0"/><stop offset=".9" stop-color="#ffd164"/><stop offset="1" stop-color="#fc8057"/>
+        </linearGradient>
+      </defs>
+      <rect width="352" height="118" fill="url(#grid)"/>
+      <g stroke="#7289b0" stroke-width="1.1"><path d="M47 50V107M47 56 39 64M47 66 39 74M47 76 39 84M47 86 39 94M47 96 39 104"/><path stroke-dasharray="4 4" d="M48 62H300V94H48"/></g>
+      <path fill="url(#field)" d="M48 61C138 69 198 67 272 16L292 42C211 99 141 102 48 94Z"/>
+      <path fill="url(#field)" d="M48 61 63 49C145 56 210 48 287 5L272 16C198 67 138 69 48 61Z"/>
+      <path fill="#dfeeff" opacity=".18" d="M48 61 63 49C145 56 210 48 287 5L272 16C198 67 138 69 48 61Z"/>
+      <path fill="#e26d48" d="M272 16 287 5 307 31 292 42Z"/>
+      <g id="strip-grid" stroke="#102440" stroke-opacity=".65" stroke-width=".85"/>
+      <g stroke="#e3eeff" stroke-linejoin="round" stroke-width=".7" opacity=".74">
+        <path d="M48 61 63 49C145 56 210 48 287 5L307 31 292 42C211 99 141 102 48 94ZM48 61C138 69 198 67 272 16L287 5M272 16 292 42"/>
+      </g>
+      <path stroke="#dee9ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M316 90V42M311 48 316 42 321 48"/>
+    </svg>
+  </header>
+  <main>
+    <h1>Soft robotics workbench</h1>
+    <p class="summary">Load a model, apply pressure and compare how your actuator moves across runs.</p>
+    <a id="launch" href="editor.html">
+      <span id="launch-label">Open workbench</span>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 16 16 4M5 4H16V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <footer>
+    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>
+    Simulations run locally in your browser.
+  </footer>
+  <script type="module" src="src/ui/popup.js"></script>
+</body>
+</html>

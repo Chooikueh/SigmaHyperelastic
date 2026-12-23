@@ -1,0 +1,46 @@
+.measurement-probes { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; font-size: 12px; }
+.probe-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.probe-heading h3 { margin:0; padding:0; font-size:14px; letter-spacing:0; text-transform:none; color:var(--text); border:0; }
+.probe-heading label { display:flex; align-items:center; gap:5px; color:var(--text-dim); }
+.probe-heading input { margin:0; }
+.probe-instruction { display:none; color:var(--text-dim); font-size:11px; line-height:1.5; margin:9px 0; }
+.probe-is-editing .probe-instruction { display:block; }
+.probe-anchor-buttons,.probe-tools { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.measurement-probes button { border:1px solid var(--border-strong); border-radius:5px; padding:6px 9px; font:inherit; font-size:11px; color:var(--text); background:var(--bg-2); cursor:pointer; }
+.measurement-probes button:hover:not(:disabled),.measurement-probes button.active { border-color:var(--accent); color:var(--accent); }
+.measurement-probes button:disabled { opacity:.45; cursor:default; }
+.probe-anchor-buttons [data-probe="A"] { border-left:3px solid #ed6a26; }
+.probe-anchor-buttons [data-probe="B"] { border-left:3px solid #dca10a; }
+.probe-anchor-buttons [data-probe="C"] { border-left:3px solid #7954c7; }
+.probe-value { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:5px 0; }
+.probe-value span { color:var(--text-dim); }
+.probe-value b { font-variant-numeric:tabular-nums; text-align:right; }
+.probe-note { font-size:10px; color:var(--text-dim); line-height:1.5; margin:4px 0 8px; overflow-wrap:anywhere; }
+.probe-details { margin-top:12px; padding-top:9px; border-top:1px solid var(--border); }
+.probe-edit-details { margin-top:10px; }
+.probe-edit-details > summary { cursor:pointer; font-size:11px; font-weight:600; }
+.probe-details summary { cursor:pointer; font-size:11px; font-weight:600; }
+.probe-details p { font-size:10px; line-height:1.5; color:var(--text-dim); margin:8px 0; }
+.probe-coordinate-row { display:flex; flex-direction:column; gap:2px; padding:7px 0; border-bottom:1px solid var(--border); font-size:10px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.probe-coordinate-row span { color:var(--text-dim); }
+#viewport-canvas { position:relative; }
+.measurement-probe-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+.measurement-point-label { position:absolute; transform:translate(-50%,calc(-100% - 7px)); pointer-events:auto; border:1px solid var(--probe-color); border-radius:5px; background:var(--bg-1,#fff); box-shadow:0 1px 5px #0003; color:var(--probe-color); font-family:inherit; font-size:11px; font-weight:750; line-height:1; padding:5px 7px; cursor:grab; touch-action:none; user-select:none; min-width:24px; }
+.measurement-point-label:active { cursor:grabbing; }
+.measurement-point-label.probe-readonly { cursor:default; border-style:dashed; }
+.measurement-point-label:focus-visible,.measurement-probes button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.measurement-probe-overlay[hidden],.measurement-point-label[hidden] { display:none; }
+@media(max-width:600px) { .measurement-point-label { font-size:11px; padding:6px 8px; } }
+
+.measurement-point-label.offset-probe::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:100%;
+  width:var(--lead-length);
+  height:1px;
+  transform:rotate(var(--lead-angle));
+  transform-origin:0 50%;
+  background:var(--probe-color);
+  pointer-events:none;
+}

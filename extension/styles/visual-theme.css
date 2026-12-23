@@ -1,0 +1,337 @@
+/* Sigma UI. Use literal sRGB colors for tokens also read by canvas renderers. */
+:root {
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: var(--sans);
+  --type-caption: 11px;
+  --type-ui: 12px;
+  --type-body: 13px;
+  --type-heading: 16px;
+  --type-title: 18px;
+  --type-display: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-dialog: 14px;
+
+  --brand-bg: #0d1932;
+  --brand: #3f49cc;
+  --brand-hover: #3039ad;
+  --brand-pressed: #242b8e;
+  --on-brand: #ffffff;
+  --brand-highlight: inset 0 1px 0 #ffffff30, 0 1px 2px #07153624;
+
+  /* Dark is the editor default when .theme-light is absent. */
+  --bg-0: #0b1323;
+  --bg-1: #152138;
+  --bg-2: #1f304a;
+  --bg-3: #293d59;
+  --surface: #101b2f;
+  --border: #344760;
+  --border-strong: #758aaa;
+  --text: #f1f5ff;
+  --text-dim: #c2d0e7;
+  --text-faint: #a9bcd8;
+  --accent: #b6c0ff;
+  --accent-soft: #5968ad;
+  --accent-glow: #293961;
+  --data: #60e0c5;
+  --data-soft: #103938;
+  --warn: #ffd083;
+  --warn-soft: #3c2d1a;
+  --error: #ffa1ac;
+  --error-soft: #432434;
+  --lift: 0 1px 2px #03091a40, 0 4px 12px #03091a30;
+  --dialog-shadow: 0 20px 68px #03091a88;
+  --scrim: #030b1bb3;
+}
+
+body.theme-light, body.sigma-popup {
+  --bg-0: #f2f5fb;
+  --bg-1: #ffffff;
+  --bg-2: #edf2f9;
+  --bg-3: #e0e7f3;
+  --surface: #f7f9fd;
+  --border: #d1dbea;
+  --border-strong: #7284a1;
+  --text: #111f3a;
+  --text-dim: #435471;
+  --text-faint: #52637f;
+  --accent: #3540be;
+  --accent-soft: #b4bff4;
+  --accent-glow: #e9edff;
+  --data: #006a5c;
+  --data-soft: #ddf6f0;
+  --warn: #854804;
+  --warn-soft: #fff3d9;
+  --error: #ad233a;
+  --error-soft: #ffebef;
+  --lift: 0 1px 2px #13274b0b, 0 4px 12px #13274b0c;
+  --dialog-shadow: 0 20px 68px #06163238;
+  --scrim: #08193680;
+}
+body {
+  color-scheme: dark;
+  font: var(--type-body)/1.45 var(--sans);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+body.theme-light, body.sigma-popup { color-scheme: light }
+::selection { background: var(--brand); color: var(--on-brand) }
+
+/* Chrome popup follows the OS independently of the saved editor preference. */
+@media (prefers-color-scheme: dark) {
+  body.sigma-popup {
+    color-scheme: dark;
+    --bg-1: inherit;
+    --surface: inherit;
+    --border: inherit;
+    --text: inherit;
+    --text-dim: inherit;
+    --text-faint: inherit;
+    --error: inherit;
+    --accent: inherit;
+    --data: inherit;
+  }
+}
+.sigma-popup, .sigma-popup * { box-sizing: border-box; margin: 0 }
+.sigma-popup { width: 352px; max-width: 100vw; background: var(--bg-1); line-height: 1.5 }
+.sigma-popup header, body .topbar { background: var(--brand-bg); color: white }
+.sigma-popup .brand {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+}
+.sigma-popup .glyph, body .topbar .glyph {
+  display: grid; place-items: center; color: white; background: #4956df;
+  border-radius: var(--space-2); box-shadow: var(--brand-highlight);
+}
+.sigma-popup .glyph { width: 36px; height: 36px; font: 700 26px/1 Georgia, serif }
+.sigma-popup .name { font-size: var(--type-title); letter-spacing: .15em; font-weight: 700; line-height: 1.2 }
+.sigma-popup .creator { font-size: var(--type-caption); color: #c5d1e7; margin-top: 2px }
+.sigma-popup #version, body .topbar #solver-version {
+  color: #d3def6; background: #213250; border-radius: var(--radius-control);
+  padding: var(--space-1) 6px; font: 500 var(--type-caption)/1 var(--mono);
+}
+.sigma-popup #version { margin-left: auto }
+.sigma-popup .diagram { display: block; width: 100% }
+.sigma-popup main { padding: var(--space-5) var(--space-5) var(--space-4) }
+.sigma-popup h1 { font-size: var(--type-display); line-height: 1.2; letter-spacing: -.035em }
+.sigma-popup .summary { margin: var(--space-2) 0 var(--space-4); color: var(--text-dim) }
+.sigma-popup #launch {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; padding: 10px var(--space-4); text-decoration: none;
+  font-size: 14px; font-weight: 650;
+}
+.sigma-popup #launch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.sigma-popup #launch[aria-disabled=true] { cursor: progress; opacity: .8 }
+.sigma-popup #error { margin-top: var(--space-3); color: var(--error); font-size: var(--type-ui) }
+.sigma-popup footer {
+  display: flex; align-items: center; gap: var(--space-2);
+  color: var(--text-dim); background: var(--surface); font-size: var(--type-ui);
+  border-top: 1px solid var(--border); padding: var(--space-3) var(--space-5);
+}
+.sigma-popup footer svg { color: var(--data) }
+
+/* Shared action hierarchy. Deep indigo stays legible under white labels in both schemes. */
+body .topbar-actions .btn#btn-run:enabled,
+#empty-state .intro-text #launch-tour,
+#setup-panel .btn-primary:enabled,
+#results-panel .result-actions #btn-save-run:enabled,
+body .btn-primary:enabled, .sigma-popup #launch {
+  --fill: var(--brand);
+  color: var(--on-brand);
+  background: var(--fill);
+  border-color: var(--fill);
+  border-radius: var(--radius-control);
+  box-shadow: var(--brand-highlight);
+}
+body .topbar-actions .btn#btn-run:enabled { border-color: #8999ff }
+body .topbar-actions .btn#btn-run:enabled:hover,
+#empty-state .intro-text #launch-tour:hover,
+#setup-panel .btn-primary:enabled:hover,
+#results-panel .result-actions #btn-save-run:enabled:hover,
+body .btn-primary:enabled:hover, .sigma-popup #launch:hover {
+  --fill: var(--brand-hover);
+  background: var(--fill);
+  filter: none;
+}
+body .btn-primary:enabled:active, .sigma-popup #launch:active,
+#empty-state .intro-text #launch-tour:active { --fill: var(--brand-pressed) }
+body .topbar-actions #command-trigger { background: #192946; border-color: #506282; color: #e0e8fb }
+body .topbar-actions #command-trigger kbd { background: #293b5c; border-color: #617393 }
+body .topbar-actions .btn#btn-pause:disabled, body .topbar-actions .btn#btn-run:disabled,
+body .topbar-actions .btn#btn-analyse:disabled {
+  opacity: 1; color: #98a8c6; background: #17253e; border-color: #304261;
+}
+body .topbar-actions .actions-menu-content button:disabled,
+#setup-panel .btn:disabled, #results-panel .result-actions #btn-save-run:disabled,
+#results-panel .roc-controls .btn-tiny:disabled {
+  opacity: 1; color: var(--text-faint); background: var(--bg-2);
+  border-color: var(--border); border-style: dashed; box-shadow: none; font-weight: 500;
+}
+body .topbar-actions .actions-menu-content button:disabled { background: transparent; border-color: transparent; font-weight: 400 }
+body .topbar-actions .actions-menu-content #btn-clear:hover { color: var(--error); background: var(--error-soft) }
+@media (prefers-reduced-motion: no-preference) {
+  .sigma-popup #launch, .sigma-popup #launch svg, body .btn {
+    transition: background-color .14s, border-color .14s, box-shadow .14s, transform .14s;
+  }
+  .sigma-popup #launch:hover svg { transform: translate(1px,-1px) }
+}
+
+/* Launcher. The projection grid stays behind the mesh. The readout stays on a quiet surface. */
+body .graphics-column #empty-state {
+  --intro-a: var(--bg-1); --intro-b: var(--surface); --intro-c: #24395d;
+  --muted: var(--text-dim); --rule: var(--border); --dot: #8eabd352;
+  --elev: var(--lift);
+}
+body.theme-light .graphics-column #empty-state {
+  --intro-a: var(--bg-1); --intro-b: var(--surface); --intro-c: #e4ebff;
+  --muted: var(--text-dim); --rule: var(--border); --dot: #738dc567;
+  --elev: var(--lift);
+}
+.launch-surface .intro {
+  background: linear-gradient(100deg, var(--intro-a) 18%, var(--intro-c) 56%, var(--intro-b) 86%);
+  border-radius: var(--radius-dialog);
+}
+.launch-surface .intro::before { background-size: 16px 16px }
+.launch-surface .example-view::before {
+  inset: 7% 10% 17%; transform: none; filter: blur(30px); background: #516a9920;
+}
+body:not(.theme-light) .launch-surface .example-view::before { inset: 4% 4% 13%; background: #8db8f567 }
+#empty-state .open-tools button { min-height: 44px; border-radius: var(--radius-control) }
+#empty-state #sample-model { border-color: var(--border-strong); min-height: 32px }
+#empty-state #sample-model:hover { border-color: var(--accent) }
+#empty-state #sample-reset { min-width: 26px; min-height: 26px }
+#empty-state #sample-stroke { color: var(--data); font-variant-numeric: tabular-nums }
+#empty-state .study { border-radius: var(--radius-panel) }
+#empty-state .study:hover {
+  background: var(--surface); border-color: var(--accent); box-shadow: var(--lift);
+}
+#empty-state .study:hover strong { color: var(--accent) }
+#empty-state .study-image { border-radius: var(--radius-control) }
+#empty-state .study-info small { font-size: var(--type-ui) }
+#empty-state .launch-foot button { min-height: 32px }
+@container (min-width: 881px) {
+  #empty-state .preview-data {
+    margin-left: 0; padding: var(--space-4) var(--space-3);
+    border: 1px solid var(--rule); border-radius: var(--radius-panel);
+    background: var(--bg-1); box-shadow: var(--lift);
+  }
+  #empty-state .sample-pressure, #empty-state .preview-units, #empty-state .sample-field { margin-top: var(--space-4) }
+  #empty-state .sample-field { padding-top: var(--space-3); border-top: 1px solid var(--rule) }
+  #empty-state #sample-labels { font-size: var(--type-caption) }
+}
+@container (max-width: 650px) {
+  #empty-state .launch-foot button { min-height: 40px }
+}
+
+/* Inspectors share a baseline, field outline and selection cue. */
+#setup-panel { --setup-outline: var(--border-strong); --setup-selected: var(--accent-glow); --setup-tint: var(--surface) }
+#setup-panel .outline-title, #results-panel .panel-title-row {
+  min-height: 38px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+}
+#setup-panel #tree-toggle, #results-panel .panel-title-row h2 { font: 650 var(--type-body)/1.25 var(--sans) }
+#setup-panel #model-tree button.active, #sigma-commands #cmd-list [aria-selected=true],
+#sigma-help nav button[aria-current=true] { box-shadow: inset 3px 0 var(--accent) }
+#setup-panel .step-panel h2 { font-size: var(--type-heading) }
+#setup-panel .hint-sm, #setup-panel summary, #results-panel .result-state p,
+#results-panel details.advanced>summary, .response-group .roc-mode-btn { font-size: var(--type-ui) }
+#setup-panel .layer-card, #setup-panel .shell-card, #results-panel .result-state,
+#results-panel .metric-card, .response-stage { border-radius: var(--space-2) }
+#setup-panel .field>label { color: var(--text) }
+#setup-panel :is(select,input[type=number],.btn), #results-panel #run-name,
+#material-modal :is(input[type=number],input[type=text]) {
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+}
+#results-panel #run-name, #material-modal :is(input[type=number],input[type=text]) {
+  color: var(--text); background: var(--bg-1); border-color: var(--border-strong);
+}
+#results-panel #run-name::placeholder { color: var(--text-faint) }
+#setup-panel .range-controls input { background: linear-gradient(90deg,var(--accent) var(--range-fraction),var(--border-strong) var(--range-fraction)) }
+#setup-panel .range-controls button, #setup-panel .demo-download-btn { border-color: var(--border-strong) }
+#setup-panel .layer-card-remove:hover { background: var(--error-soft) }
+#setup-panel #mesh-stats .kv-row span, #setup-panel .shell-source-row { font-size: var(--type-caption) }
+
+/* Reinforce selection with line/weight as well as hue. Keep pending readings neutral. */
+.measurement-probe-overlay .measurement-point-label {
+  color: var(--text); box-shadow: inset 0 -2px var(--probe-color), var(--lift);
+}
+body .graphics-column .vp-btn:is(.active,[aria-pressed=true]),
+body #plot-tools>button[aria-pressed=true] { box-shadow: inset 0 -2px var(--accent) }
+#results-panel, .theme-light #results-panel, .response-dialog, .theme-light .response-dialog {
+  --result-ok: var(--data); --result-soft: var(--surface);
+}
+#results-panel .result-metrics { gap: var(--space-2) }
+#results-panel .metric-card.metric-primary { background: var(--surface); border-color: var(--border) }
+#results-panel .metric-card.metric-primary :is(b,svg,span) { color: var(--text) }
+#results-panel .result-state[data-state=converged] { background: var(--data-soft) }
+#results-panel .result-state[data-state=error] { background: var(--error-soft) }
+#results-panel:has(.result-state[data-state=converged]) .metric-primary {
+  background: var(--data-soft); border-color: color-mix(in srgb, var(--data) 40%, var(--border));
+}
+#results-panel:has(.result-state[data-state=converged]) .metric-primary :is(b,svg,span) { color: var(--data) }
+#results-panel .roc-mode-btn.active, #analyse-modal .analyse-axis-picker label:has(:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent-soft), 0 1px 3px #0b244c18;
+}
+#workflow-banner[data-state=warning] .workflow-badge,
+#setup-panel #setup-alerts[data-severity=warning] { color: var(--warn); background: var(--warn-soft) }
+#workflow-banner[data-state=error] .workflow-badge,
+#setup-panel #setup-alerts[data-severity=critical] { color: var(--error); background: var(--error-soft) }
+#setup-panel #setup-alerts[data-severity=critical] #tet-warning b { color: var(--error) }
+#logbox .log-line.info b { color: var(--text-dim) }
+#logbox .log-line.warn { background: var(--warn-soft); color: var(--warn) }
+#logbox .log-line.err { background: var(--error-soft); color: var(--error) }
+.statusbar { --status-color: var(--text-dim) }
+body:has(#workflow-banner[data-state=success]) .statusbar { --status-color: var(--data) }
+body:has(#workflow-banner[data-state=warning]) .statusbar { --status-color: var(--warn) }
+.statusbar:has(.sb-r.running) { --status-color: var(--accent) }
+.statusbar:has(.sb-r.error) { --status-color: var(--error) }
+.statusbar .sb-dot { background: var(--status-color) }
+.statusbar #sb-mode { color: var(--status-color); font-size: var(--type-caption) }
+
+/* Data grids and modal surfaces. Preserve each table's numeric alignment and sticky headers. */
+:is(#monitor-table, #analyse-modal, #setup-panel) table { font-variant-numeric: tabular-nums }
+#monitor-table th, #setup-panel .material-coefficients thead th {
+  background: var(--bg-2); color: var(--text-dim); font: 600 var(--type-caption)/1.4 var(--sans);
+}
+:is(#monitor-table,#setup-panel) table tbody tr:nth-child(even),
+#analyse-modal :is(.cmp-data,.cmp-summary) tbody tr:nth-child(even) { background: var(--surface) }
+:is(#monitor-table,#setup-panel) table tbody tr:hover { background: var(--accent-glow) }
+body #analyse-modal :is(.cmp-data,.cmp-summary) td[data-state=Accepted],
+body.theme-light #analyse-modal :is(.cmp-data,.cmp-summary) td[data-state=Accepted] { color: var(--data); font-weight: 600 }
+dialog[open]:is(#sigma-help,#sigma-commands,#study-preflight,#figure-studio,#replay-dialog,.response-dialog), #analyse-modal .analyse-dialog, #material-modal {
+  box-shadow: var(--dialog-shadow); border-radius: var(--radius-dialog); border-color: var(--border);
+}
+dialog[open]:is(#sigma-help,#sigma-commands,#study-preflight,#figure-studio,#replay-dialog,.response-dialog)::backdrop, #analyse-modal .analyse-backdrop, #material-modal-backdrop {
+  background: var(--scrim); backdrop-filter: blur(3px);
+}
+#material-modal .modal-head, #analyse-modal .analyse-head, #study-preflight header,
+#figure-studio header, #replay-dialog header, #sigma-help .help-heading { background: var(--surface) }
+#material-modal .modal-head h3, #sigma-help .help-heading h2 {
+  font: 650 var(--type-title)/1.3 var(--sans); letter-spacing: -.025em;
+}
+#sigma-commands .cmd-search:focus-within { box-shadow: inset 0 -2px var(--accent) }
+#sigma-commands .cmd-search input::placeholder { opacity: 1 }
+#sigma-commands .cmd-group { font-size: var(--type-caption) }
+@media (forced-colors: active) {
+  #setup-panel #model-tree button.active, #cmd-list [aria-selected=true],
+  .graphics-column .vp-btn[aria-pressed=true], .roc-mode-btn.active, #monitor button[aria-pressed=true] {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+}
+
+/* A geometric repetition has no new nodal field or pressure layers. */
+body.stack-preview .viewport :is(.vp-quick-toggles,.vp-corner-br,.vp-buttons:has(.vp-tool),.legend,#plot-tools,.viewport-help) {display:none!important}
+#return-cell:not([hidden]) {
+  position:absolute; z-index:8; bottom:var(--space-3); left:var(--space-3);
+  max-width:calc(100% - 110px); min-height:32px; background:var(--bg-1);
+  box-shadow:var(--lift); font-size:var(--type-ui); white-space:normal;
+}

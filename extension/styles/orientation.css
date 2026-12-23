@@ -1,0 +1,56 @@
+/* Orthographic camera triad. Empty space passes through to OrbitControls. */
+.viewport .orientation {
+  position:absolute; bottom:84px; right:18px; z-index:1;
+  width:90px; height:90px; pointer-events:none;
+  --axis-x:#bd354c; --axis-y:#08785d; --axis-z:#3658df;
+  --axis-bg:#192432; --axis-key:#f4f8ff; --axis-outline:#a2b5ff;
+  --axis-tint:32%; border-radius:50%;
+  background:color-mix(in srgb,var(--axis-bg) 70%, transparent);
+  backdrop-filter:blur(5px);
+}
+body.theme-light .orientation {
+  --axis-tint:56%; --axis-bg:#fff; --axis-key:#34475e; --axis-outline:#3658df;
+}
+.orientation .orientation-x {--axis-color:var(--axis-x)}
+.orientation .orientation-y {--axis-color:var(--axis-y)}
+.orientation .orientation-z {--axis-color:var(--axis-z)}
+.orientation svg {display:block; width:100%; height:100%; overflow:visible}
+.orientation path {
+  fill:none; stroke:var(--axis-color); stroke-linecap:round; stroke-width:1.65;
+}
+.orientation path.minus {stroke-dasharray:2.2 3.1; stroke-width:1.3}
+.orientation circle {fill:var(--axis-key); stroke:var(--axis-bg); stroke-width:1}
+.orientation button {
+  position:absolute; top:33px; left:33px; width:24px; height:24px; min-width:0; min-height:0;
+  padding:0; border:0; border-radius:50%; background:transparent; color:white; cursor:pointer;
+  font:700 10px/1 var(--sans,system-ui); text-align:center;
+  display:grid; place-items:center; pointer-events:auto; touch-action:manipulation;
+  isolation:isolate; user-select:none; transition:none;
+}
+.orientation button::before {
+  content:''; position:absolute; z-index:-1; inset:2px; border-radius:50%;
+  background:var(--axis-color); box-shadow:0 1px 3px #14263d24, 0 0 0 1px var(--axis-bg);
+}
+.orientation button.minus {
+  color:color-mix(in srgb,var(--axis-color) var(--axis-tint),var(--axis-key));
+  font-size:9px; letter-spacing:-.2px;
+}
+.orientation button.minus::before {
+  background:color-mix(in srgb,var(--axis-color) 7%,var(--axis-bg));
+  border:1px solid color-mix(in srgb,var(--axis-color) 78%,var(--axis-key));
+}
+.orientation button[aria-pressed=true]::before {
+  box-shadow:0 0 0 1.5px var(--axis-bg),0 0 0 3px var(--axis-color);
+}
+.orientation button:hover::before {inset:1px}
+.orientation button:focus-visible {
+  outline:2px solid var(--axis-outline);outline-offset:2px;
+}
+.viewport:has(.display-menu[open]) .orientation {visibility:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .orientation button::before {transition:inset .12s ease-out,box-shadow .12s ease-out}
+}
+@media (forced-colors:active) {
+  .orientation button {border:1px solid ButtonText}
+  .orientation button[aria-pressed=true] {outline:2px solid Highlight}
+}

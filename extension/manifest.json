@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Sigma",
+  "version": "0.22.2",
+  "version_name": "0.22.2",
+  "description": "Finite-element simulation of soft robotic actuators with Ogden and experimental Yeoh materials, STL meshing and pressure loading.",
+  "permissions": [],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'"
+  }
+}

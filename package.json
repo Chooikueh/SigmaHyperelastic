@@ -1,0 +1,12 @@
+{
+  "name": "sigma-soft-actuator-workbench",
+  "version": "0.22.2",
+  "private": true,
+  "description": "Browser workbench for comparing soft actuator designs",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/quick.mjs",
+    "test:designs": "node tests/designs.mjs"
+  },
+  "license": "MIT"
+}

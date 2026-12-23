@@ -1,0 +1,19 @@
+/* Compact, optional parameter disclosure for the current desktop. */
+.material-parameters { margin-top: 8px; font-size: 11px; }
+.material-parameters > summary { cursor: pointer; font-weight: 600; }
+.material-parameters[open] > summary { margin-bottom: 8px; }
+.material-parameters .hint-sm { overflow-wrap: anywhere; }
+.material-values { margin: 8px 0; }
+.material-values > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.material-values dt { min-width: 0; }
+.material-values dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
+.material-coefficients { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0; }
+.material-coefficients th, .material-coefficients td { padding: 5px 3px; text-align: right; border-bottom: 1px solid var(--border); }
+.material-coefficients th:first-child { text-align: left; }
+.material-coefficients th { font-weight: 600; }
+#result-diagnostics .kv-row { gap: 8px; align-items: baseline; }
+#result-diagnostics .kv-row b { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+#result-diagnostics [data-check="wait"] { color: var(--warn); }
+.kv-row[hidden] { display: none; }
+#metric-helper { display: none; }
+

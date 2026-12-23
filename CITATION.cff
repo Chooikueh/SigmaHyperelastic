@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+title: "Sigma: a free browser-based workbench for soft actuator design"
+type: software
+version: 0.22.2
+date-released: "2026-12-23"
+message: If you use this software, please cite the article below.
+license: MIT
+repository-code: "https://github.com/Chooikueh/SigmaHyperelastic"
+abstract: >-
+  Sigma is a free Chrome extension for comparing soft pneumatic actuator designs
+  before a mold is built. It imports closed STL drawings, meshes them with
+  hexahedra or tetrahedra, applies Ogden or Yeoh silicone laws and a pressure that
+  follows the deforming wall, and reports stroke, rotation, stress and
+  displacement. Everything runs locally in the browser.
+keywords:
+  - soft robotics
+  - soft actuators
+  - pneumatic actuators
+  - finite element method
+  - hyperelasticity
+  - silicone
+  - browser extension
+authors:
+  - family-names: Chooi
+    given-names: Aaron
+    orcid: https://orcid.org/0000-0001-6748-7050
+  - family-names: Hiramandala
+    given-names: Gumawang
+    orcid: https://orcid.org/0000-0003-2817-4718
+  - family-names: Valdivia y Alvarado
+    given-names: Pablo
+    orcid: https://orcid.org/0000-0003-0289-0628
+preferred-citation:
+  type: article
+  title: Sigma, a Free Browser-Based Workbench for Iterative Soft Actuator Design
+  journal: Advanced Intelligent Systems
+  status: submitted
+  authors:
+    - family-names: Chooi
+      given-names: Aaron
+    - family-names: Hiramandala
+      given-names: Gumawang
+    - family-names: Valdivia y Alvarado
+      given-names: Pablo

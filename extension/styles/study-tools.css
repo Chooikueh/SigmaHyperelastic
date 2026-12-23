@@ -1,0 +1,14 @@
+body.launch-view :is(#btn-report,#btn-figure),.outcome-tools {display:none}
+body #empty-state .launch-foot #launch-tour {color:var(--accent);font-weight:650}
+body #launch-tour svg {fill:currentColor;stroke-width:1;width:14px;height:14px}
+.launch-foot {flex-wrap:wrap;row-gap:8px}
+@media(min-width:930px) {
+ #workflow-banner[data-state=success]:not(.tour-on) .outcome-tools {display:flex;gap:4px;margin-left:auto;align-items:center}
+ #workflow-banner .outcome-tools button {background:transparent;font-size:12px;display:flex;align-items:center;gap:7px;cursor:pointer;border:1px solid transparent;color:var(--text-dim);padding:7px 10px;border-radius:6px;font-weight:550}
+ #workflow-banner .outcome-tools button:disabled {color:var(--text-faint);opacity:.55;cursor:default}
+ #workflow-banner .outcome-tools button:hover:enabled {background:var(--accent-glow);border-color:var(--accent-soft);color:var(--accent)}
+ #workflow-banner .outcome-tools button svg {width:16px;height:16px}
+ #workflow-banner[data-state=success] #workflow-next {color:white;background:var(--brand);border-color:var(--brand)}
+}
+@media(max-width:850px){#empty-state .launch-foot{column-gap:16px}#empty-state .local-note{display:none}}
+@media(max-width:465px){#empty-state .launch-foot {display:grid;grid-template-columns:1fr 1fr}}

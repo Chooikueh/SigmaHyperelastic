@@ -1,0 +1,53 @@
+body.launch-view #btn-figure {display:none}
+#figure-studio {
+  width:min(1010px,calc(100vw - 42px));max-width:none;padding:0;
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  color:var(--text);background:var(--bg-1);box-shadow:0 30px 100px #030d285c;
+  font:13px/1.45 var(--sans);margin:auto;max-height:calc(100dvh - 32px);
+}
+#figure-studio::backdrop {background:rgba(6,14,31,.52);backdrop-filter:blur(4px)}
+#figure-studio[open] {display:flex;flex-direction:column}
+#figure-studio :is(header,footer) {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;flex:none}
+#figure-studio :is(h2,p) {margin:0;letter-spacing:normal;text-transform:none}
+#figure-studio h2 {font:650 20px/1.3 var(--sans);letter-spacing:-.035em;color:var(--text)}
+#figure-studio p {font:12px/1.5 var(--sans);color:var(--text-dim);margin-top:4px}
+#figure-close {border:1px solid var(--border);background:var(--bg-1);border-radius:8px;color:var(--text);font-size:22px;line-height:1;cursor:pointer;width:32px;height:32px;flex:none}
+#figure-close:hover {background:var(--bg-2)}
+#figure-studio .figure-grid {display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0;overflow:auto;border-block:1px solid var(--border)}
+#figure-studio .figure-stage {background-color:var(--bg-3);background-image:conic-gradient(#8a97ab1c 25%,transparent 0 50%,#8a97ab1c 0 75%,transparent 0);background-size:24px 24px;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px}
+#figure-output {display:block;max-width:100%;max-height:min(64vh,620px);width:auto;height:auto;box-shadow:var(--lift)}
+#figure-studio [hidden]{display:none!important}
+#figure-studio .figure-controls {padding:19px;border-left:1px solid var(--border);display:grid;align-content:start;gap:14px;min-width:0}
+#figure-studio label {display:grid;gap:5px;min-width:0;margin:0;color:var(--text);font:550 12px/1.4 var(--sans);text-transform:none;letter-spacing:0}
+#figure-studio :is(input[type=text],select) {width:100%;min-width:0;background-color:var(--bg-1);color:var(--text);border:1px solid var(--border-strong);padding:7px 9px;border-radius:6px;font:13px/1.4 var(--sans)}
+#figure-studio .figure-layers {display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--border)}
+#figure-studio .figure-layers label {display:flex;align-items:center;gap:9px;cursor:pointer}
+#figure-studio input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--brand)}
+#figure-studio #figure-note {font-size:11.5px;margin:0;color:var(--text-faint)}
+#figure-size {font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-dim)}
+#figure-size.figure-error {color:var(--error)}
+#figure-download {padding:10px 18px;font:600 13px/1.4 var(--sans);border-radius:8px;white-space:nowrap}
+@media(max-width:740px) {
+ #figure-studio {width:calc(100vw - 18px);max-height:calc(100dvh - 18px);border-radius:10px}
+ #figure-studio .figure-grid {display:block}
+ #figure-studio .figure-stage {padding:13px}
+ #figure-output {max-height:36vh}
+ #figure-studio .figure-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:0;padding:12px;gap:10px}
+ #figure-studio .figure-layers,#figure-note {grid-column:1/-1}
+ #figure-studio .figure-layers {display:flex;flex-wrap:wrap;gap:9px 14px}
+ #figure-studio :is(header,footer) {padding:10px 13px}
+ #figure-studio header p {display:none}
+ #figure-studio h2 {font-size:17px}
+ #figure-download {padding:9px 12px}
+}
+@media(max-height:510px) {
+ #figure-studio header p {display:none}
+ #figure-studio :is(header,footer){padding:7px 12px}
+ #figure-studio .figure-stage {align-self:start}
+}
+
+#figure-state {padding:12px;display:grid;gap:4px;font-size:12px;line-height:1.45;border-radius:var(--radius-control);background:var(--bg-2);border-left:3px solid var(--accent);overflow-wrap:anywhere}
+#figure-state[data-level=accepted] {background:var(--data-soft);border-color:var(--data)}
+#figure-state[data-level=review] {background:var(--warn-soft);border-color:var(--warn)}
+#figure-state summary {cursor:pointer;color:var(--warn);font-weight:600;padding:4px 0}
+#figure-studio #figure-state p {color:var(--text);margin-top:8px}

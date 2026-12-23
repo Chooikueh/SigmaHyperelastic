@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "bending-test",
+  "name": "Bending actuator test",
+  "mode": "bending",
+  "stlUnits": "mm",
+  "axis": "+x",
+  "pinAxis": "-x",
+  "dimensionsMM": {
+    "length": 80,
+    "width": 20,
+    "height": 20,
+    "chambers": 5,
+    "chamberLength": 8,
+    "chamberWidth": 16,
+    "chamberHeight": 16,
+    "pitch": 16,
+    "wall": 2,
+    "roof": 2,
+    "endWall": 4,
+    "passageWidth": 12,
+    "passageHeight": 4,
+    "flushInsertLength": 72,
+    "insertDepth": 2,
+    "insertWidthUnderChambers": 16,
+    "insertWidthUnderPassages": 12
+  },
+  "defaults": {
+    "profile": "bending-test",
+    "resolution": 80,
+    "element": "hex",
+    "pressureKPa": 7.651,
+    "points": 1,
+    "static": true,
+    "method": "lbfgs",
+    "gravity": [
+      0,
+      0,
+      0
+    ],
+    "damping": 40,
+    "rampSteps": 1500,
+    "massScale": 100,
+    "pinDepthPercent": 0,
+    "fixture": "free",
+    "fBar": false,
+    "contact": false,
+    "view": "front",
+    "showReference": true,
+    "showEdges": false,
+    "plot": "rotation"
+  },
+  "expectedPressureCavities": 1,
+  "layers": [
+    {
+      "file": "Ecoflex-00-30.stl",
+      "materialKey": "ecoflex_00_30_yeoh_y2",
+      "materialParameters": {
+        "name": "Ecoflex 00-30 · Yeoh Y2",
+        "model": "yeoh",
+        "energyModel": "yeoh-isochoric",
+        "coefficients": [
+          21500,
+          -72.80618670635745,
+          21.161945545544977
+        ],
+        "bulk": 4300000,
+        "density": 1070,
+        "densitySource": "Smooth-On product specific gravity. https://www.smooth-on.com/products/ecoflex-00-30/",
+        "bulkAssumption": "K (ln J)² / 2 uses the same bulk modulus as the corresponding Roels preset.",
+        "source": "Sigma approximation of Roels et al. (2026), Table 2, Ogden response. DOI 10.1002/aisy.202500699.",
+        "sourceParameters": {
+          "model": "Yeoh",
+          "series": "Y2",
+          "coefficients": [
+            21500,
+            -72.80618670635745,
+            21.161945545544977
+          ],
+          "units": "Pa",
+          "doi": "10.1002/aisy.202500699",
+          "target": "ecoflex_00_30_roels2026",
+          "rmsPa": 169.59075212681455,
+          "stretchRange": [
+            0.75,
+            2.5
+          ],
+          "samples": 176
+        },
+        "calibrationStatus": "Y2 matches the initial shear modulus of the Roels Ogden fit. It uses simulated stresses only.",
+        "modelNotes": "C₁₀ = G₀/2. C₂₀ and C₃₀ minimise the squared difference in incompressible uniaxial nominal stress at 176 equally spaced stretches from 0.75 to 2.50, with C₃₀ ≥ 0. RMS difference 0.170 kPa.",
+        "validity": "Matching initial stiffness does not ensure agreement at finite strain or under multiaxial loading.",
+        "notice": "Y2 matches Roels’ initial shear modulus. The RMS stress difference from the Ogden curve is 0.170 kPa over λ = 0.75–2.50."
+      },
+      "sha256": "1b3dbfbf437b12756e54d5763b67a59ccab6ba52a6a88dc9744fce2ba45a070d"
+    },
+    {
+      "file": "Mold-Star-30-flush.stl",
+      "materialKey": "mold_star_30_yeoh_y2",
+      "materialParameters": {
+        "name": "Mold Star 30 · Yeoh Y2",
+        "model": "yeoh",
+        "energyModel": "yeoh-isochoric",
+        "coefficients": [
+          135000,
+          119499.26171842402,
+          0
+        ],
+        "bulk": 27000000,
+        "density": 1120,
+        "densitySource": "Smooth-On product specific gravity. https://www.smooth-on.com/products/mold-star-30/",
+        "bulkAssumption": "K (ln J)² / 2 uses the same bulk modulus as the corresponding Roels preset.",
+        "source": "Sigma approximation of Roels et al. (2026), Table 2, Ogden response. DOI 10.1002/aisy.202500699.",
+        "sourceParameters": {
+          "model": "Yeoh",
+          "series": "Y2",
+          "coefficients": [
+            135000,
+            119499.26171842402,
+            0
+          ],
+          "units": "Pa",
+          "doi": "10.1002/aisy.202500699",
+          "target": "mold_star_30_roels2026",
+          "rmsPa": 284163.3847096598,
+          "stretchRange": [
+            0.75,
+            2.5
+          ],
+          "samples": 176
+        },
+        "calibrationStatus": "Y2 matches the initial shear modulus of the Roels Ogden fit. It uses simulated stresses only.",
+        "modelNotes": "C₁₀ = G₀/2. C₂₀ and C₃₀ minimise the squared difference in incompressible uniaxial nominal stress at 176 equally spaced stretches from 0.75 to 2.50, with C₃₀ ≥ 0. RMS difference 284 kPa.",
+        "validity": "Matching initial stiffness does not ensure agreement at finite strain or under multiaxial loading.",
+        "notice": "Y2 matches Roels’ initial shear modulus. The RMS stress difference from the Ogden curve is 284 kPa over λ = 0.75–2.50."
+      },
+      "sha256": "79c61c293441fe3a68dffb489296c204401a6885ba61ba5f5747128b31b9023e"
+    }
+  ],
+  "notes": "Five Ecoflex 00-30 chambers with a 2 mm Mold Star 30 insert flush with the underside. Both layers use Yeoh Y2. The editor measures tip rotation without gravity at the first run’s peak pressure.",
+  "reference": {
+    "grid": 120,
+    "H8": 55296,
+    "gravity": true,
+    "inletDegreesFromDownwardVertical": [
+      21,
+      41,
+      43
+    ],
+    "measurement": "Added bend from proximal and distal directions along the projected backing",
+    "runs": 3,
+    "specimens": 1,
+    "data": "bending-pairs.csv"
+  },
+  "status": "Study reconstruction. The editable example uses browser settings. See README.md for measurement and loading differences."
+}

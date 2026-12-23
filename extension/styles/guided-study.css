@@ -1,0 +1,72 @@
+/* The tour occupies the ordinary guidance row and leaves the model and
+   toolbar reachable. It never adds a backdrop or traps keyboard focus. */
+#study-guide[hidden],#workflow-banner.tour-on :is(.workflow-copy,#workflow-next) {display:none}
+body.guided-study.has-model #workflow-banner.tour-on {
+  display:flex;padding:0 16px;gap:0;
+  background:linear-gradient(100deg,var(--accent-glow),var(--bg-1) 56%);
+}
+#study-guide {
+  min-width:0;flex:1;display:flex;align-items:center;gap:12px;
+  font-family:var(--sans);color:var(--text)
+}
+#study-guide .tour-copy {display:flex;align-items:center;min-width:0;flex:1;gap:14px}
+#tour-count {
+  padding:5px 9px;flex:none;border:1px solid var(--accent-soft);
+  color:var(--accent);border-radius:6px;white-space:nowrap;
+  background:var(--bg-1);font:650 12px/1.2 var(--mono);
+}
+#tour-title {display:block;font-size:13px;line-height:1.3;font-weight:660}
+#tour-detail {display:block;font-size:12px;line-height:1.31;margin-top:2px;color:var(--text-dim)}
+#study-guide .tour-tools {display:flex;align-items:center;gap:7px;flex:none}
+#study-guide button {
+  display:flex;align-items:center;justify-content:center;min-height:36px;
+  padding:5px 12px;cursor:pointer;border:1px solid transparent;border-radius:6px;
+  font:600 12px/1.25 var(--sans);white-space:nowrap
+}
+#study-guide #tour-next {background:var(--brand);color:white}
+#study-guide #tour-next:not(:disabled):hover {background:#2947c8}
+#study-guide #tour-next:disabled {background:var(--bg-2);color:var(--text-dim);cursor:default}
+#study-guide #tour-replay {background:var(--bg-1);border-color:var(--border-strong);color:var(--accent)}
+#study-guide #tour-exit {background:none;color:var(--text-dim);gap:4px;min-width:36px;padding:0 5px}
+#study-guide :is(#tour-exit,#tour-replay):hover {background:var(--accent-glow);color:var(--accent)}
+#study-guide button[hidden] {display:none}
+#tour-progress {position:absolute;bottom:0;left:0;background:var(--accent);height:2px;transition:width .18s ease;pointer-events:none}
+#study-guide[data-step="5"] #tour-progress {background:var(--data)}
+body.guided-study .tour-target:not(:focus-visible) {outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media(max-width:900px) {
+  body.guided-study.has-model #workflow-banner.tour-on {padding:0 10px}
+  #study-guide,#study-guide .tour-copy {gap:9px}
+  #study-guide #tour-exit span {display:none}
+  #tour-title {font-size:12px}
+  #tour-count {font-size:11px;padding:5px}
+  #tour-detail {font-size:11px}
+  #study-guide button {padding:5px 8px;font-size:11px}
+}
+@media(max-width:680px) {
+  #study-guide .tour-tools {gap:3px}
+  #study-guide .tour-copy {display:block}
+  #tour-title,#tour-count {display:inline}
+  #tour-count {border:0;background:transparent;padding:0;margin-right:6px;font-size:10px}
+  #tour-detail {line-height:1.2}
+}
+@media(max-width:510px) {
+  body.guided-study.has-model {--workflow-h:96px}
+  #study-guide,#study-guide .tour-copy {gap:6px}
+  #study-guide .tour-copy {font-size:12px}
+  #study-guide .tour-tools {display:grid;grid-template-columns:1fr 36px}
+  #study-guide #tour-next {grid-row:1;grid-column:1}
+  #study-guide #tour-replay {grid-row:2;grid-column:1}
+  #study-guide #tour-exit {grid-row:1/-1;grid-column:2}
+}
+@media(max-height:480px) and (min-width:511px) {
+  body.guided-study.has-model {--workflow-h:66px}
+}
+@media(pointer:coarse) {
+  #study-guide button {min-height:44px}
+  #study-guide #tour-exit {min-width:44px}
+}
+@media(pointer:coarse) and (max-width:510px) {
+  body.guided-study.has-model {--workflow-h:106px}
+  #study-guide .tour-tools {grid-template-columns:1fr 44px}
+}
+@media(prefers-reduced-motion:reduce) {#tour-progress {transition:none}}

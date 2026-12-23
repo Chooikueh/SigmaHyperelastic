@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sigma · Soft robotics workbench</title>
+<link rel="stylesheet" href="styles/editor.css" />
+<link rel="stylesheet" href="styles/ui-information.css" />
+<link rel="stylesheet" href="styles/ui-help.css" />
+<link rel="stylesheet" href="styles/measurement-probes.css" />
+<link rel="stylesheet" href="styles/workbench.css" />
+<link rel="stylesheet" href="styles/interface.css" />
+<link rel="stylesheet" href="styles/launcher.css" />
+<link rel="stylesheet" href="styles/setup-ui.css" />
+<link rel="stylesheet" href="styles/results-ui.css" />
+<link rel="stylesheet" href="styles/compare-ui.css" />
+<link rel="stylesheet" href="styles/orientation.css" />
+<link rel="stylesheet" href="styles/command-palette.css" />
+<link rel="stylesheet" href="styles/preflight.css" />
+<link rel="stylesheet" href="styles/replay.css" />
+<link rel="stylesheet" href="styles/figure-studio.css" />
+<link rel="stylesheet" href="styles/guided-study.css" />
+<link rel="stylesheet" href="styles/study-tools.css" />
+<link rel="stylesheet" href="styles/visual-theme.css" />
+<link rel="stylesheet" href="styles/stress-inspector.css" />
+<link rel="stylesheet" href="styles/material-panel.css" />
+</head>
+<body class="theme-light launch-view">
+  <!-- ──── Top bar ─────────────────────────────────────────────── -->
+  <header class="topbar">
+    <button class="brand" type="button" aria-label="Sigma home" title="Return to the study launcher">
+      <span class="glyph" aria-hidden="true">Σ</span><span class="brand-name">SIGMA</span><span id="solver-version"></span>
+    </button>
+    <div class="topbar-actions">
+      <button id="command-trigger" type="button" title="Find a command" aria-label="Find a command"><span data-icon="search"></span><span>Find a command</span><kbd>Ctrl K</kbd></button>
+      <div class="file-tools" aria-label="Files">
+        <button id="tool-stl" title="Add STL parts">Import STL</button>
+        <button id="tool-open" title="Open a conforming case">Open case</button>
+        <button id="tool-save" title="Save setup for a conforming case" hidden>Save case</button>
+      </div>
+      <button class="btn btn-primary" id="btn-run" disabled title="Start or resume the simulation">▶ Run</button>
+      <button class="btn btn-ghost" id="btn-pause" disabled title="Pause the simulation and inspect the current state" aria-label="Pause"><span data-icon="pause"></span><span>Pause</span></button>
+      <button class="btn btn-ghost compare-button" id="btn-analyse" disabled title="Compare saved runs" aria-label="Compare saved runs"><span data-icon="compare"></span><span>Compare runs</span><small id="saved-total" hidden></small></button>
+      <details class="actions-menu" id="more-actions">
+        <summary class="btn btn-ghost" aria-label="More actions" title="More actions"><span data-icon="more"></span></summary>
+        <div class="actions-menu-content">
+          <button class="btn btn-ghost" id="menu-research" disabled>Export research ZIP</button>
+          <button class="btn btn-ghost" type="button" id="btn-report" disabled>Export interactive HTML</button>
+          <button class="btn btn-ghost" type="button" id="btn-figure" disabled>Export figure PNG</button>
+          <button class="btn btn-ghost" id="btn-export" disabled title="Export the deformed mesh as STL in millimeters">Export deformed STL</button>
+          <button class="btn btn-ghost" id="btn-help" type="button">Help &amp; definitions</button>
+          <button class="btn btn-ghost" id="btn-reset" disabled title="Return to the undeformed mesh and keep the setup">Reset deformation</button>
+          <button class="btn btn-ghost" id="btn-clear" title="Remove loaded models and clear the current setup">Clear workspace</button>
+          <button class="btn btn-ghost vp-tool" data-tool="theme" id="btn-theme" title="Switch to dark theme">☾ Dark theme</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <section class="workflow-banner" id="workflow-banner" aria-label="Setup guidance">
+    <nav class="study-stages" aria-label="Study stages">
+      <button id="btn-toggle-setup" type="button" aria-controls="setup-panel" title="Setup · parts, mesh, pressure and supports"><span aria-hidden="true">1</span>Setup</button>
+      <button id="btn-stage-solve" type="button" aria-controls="setup-panel" title="Build a mesh to review the study" disabled><span aria-hidden="true">2</span>Solve</button>
+      <button id="btn-toggle-results" type="button" aria-controls="results-panel" title="Results · inspect measurements and save runs"><span aria-hidden="true">3</span>Results</button>
+    </nav>
+    <div class="workflow-copy"><span class="workflow-badge" id="workflow-badge">Get started</span><div><h1 id="workflow-title">Choose an actuator to begin</h1><p id="workflow-detail">Choose a test, or import your own STL parts.</p></div></div>
+    <div class="outcome-tools" aria-label="Result tools" role="group">
+      <button data-action="btn-replay" title="Replay accepted states"><span data-icon="play"></span>Replay</button>
+      <button data-action="btn-figure" title="Export a figure at publication resolution"><span data-icon="photo"></span>Figure</button>
+      <button data-action="btn-report" title="Download a standalone viewer with 3D states and measurements"><span data-icon="report"></span>Interactive report</button>
+    </div>
+    <button class="btn btn-ghost" id="workflow-next">Open a test</button>
+  </section>
+
+  <main class="workspace">
+    <!-- ──── Left rail: pipeline + step panels ──────────────────── -->
+    <aside class="panel panel-left" id="setup-panel" aria-label="Simulation setup">
+      <div class="outline-title"><button type="button" id="tree-toggle" aria-expanded="true" aria-controls="model-tree">Model tree</button><span id="tree-id">New study</span><button class="close-panel" type="button" aria-label="Close setup panel">×</button></div>
+      <nav id="model-tree" class="pipeline" aria-label="Setup steps">
+        <button class="pipe-step active" data-step="cell"><i>1</i><span>Parts &amp; materials</span><small id="branch-parts"></small></button>
+        <button class="branch-mesh" id="tree-mesh" disabled><i>◇</i><span>Mesh</span><small id="branch-mesh"></small></button>
+        <button class="pipe-step" data-step="cavity" disabled><i>2</i><span>Pressure</span><small id="branch-loads"></small></button>
+        <button class="pipe-step" data-step="bc" disabled><i>3</i><span>Supports</span><small id="branch-pins"></small></button>
+        <button class="pipe-step" data-step="solve" disabled><i>4</i><span>Study &amp; run</span><small id="branch-study"></small></button>
+        <button class="pipe-step optional-step" data-step="stack" disabled title="Optional: repeat the solved unit-cell transform"><i>+</i><span>Cell stacking</span></button>
+      </nav>
+
+      <details id="setup-alerts" class="setup-alerts hidden">
+        <summary id="setup-alert-summary">Mesh notes to review</summary>
+        <div id="tet-warning" class="warn hidden"></div>
+      </details>
+
+      <!-- Step: CELL — load models (STLs), assign per-model materials, mesh -->
+      <section class="step-panel" data-pane="cell">
+        <h2>Models &amp; materials</h2>
+        <p class="hint">Import closed STL parts for meshing, or open a case with a prepared tetrahedral mesh.</p>
+        <div class="field">
+          <label for="unit-select">STL import units</label>
+          <select id="unit-select">
+            <option value="0.001" selected>Millimeters (mm)</option>
+            <option value="0.01">Centimeters (cm)</option>
+            <option value="1">Meters (m)</option>
+          </select>
+          <div class="hint-sm">Match the STL's export units. Applies to new imports only; check the dimensions below.</div>
+          <div class="hint-sm" id="model-dimensions"></div>
+        </div>
+        <div class="import-actions">
+          <button id="btn-import-model" type="button" class="btn btn-primary wide" title="Add one or more STL parts">+ Import STL parts</button>
+          <button type="button" class="btn btn-ghost wide" id="btn-case-import">Open conforming case (.json)</button>
+          <button type="button" class="btn btn-ghost wide" id="btn-save-case" hidden title="Save the conforming mesh and its starting conditions. Export research data for results.">Save case setup (.json)</button>
+          <input type="file" id="case-file" accept=".json" hidden />
+          <input id="file-input" type="file" accept=".stl" multiple hidden />
+        </div>
+        <details class="demo-section" open>
+          <summary>Actuator tests</summary>
+          <div class="demo-picker" id="demo-picker">
+            <select id="demo-select" aria-label="Actuator test"><option value="linear-test">Linear actuator test</option><option value="bending-test">Bending actuator test</option></select>
+            <button type="button" class="btn btn-ghost" id="btn-load-demo" title="Load the selected test">Load</button>
+            <button type="button" class="demo-download-btn" id="btn-demo-download" title="Download the test files and measurements" aria-label="Download the test files and measurements">↓</button>
+          </div>
+        </details>
+        <div id="layers-list">
+          <p class="hint-sm">Your imported parts will appear here. Each part can use its own material.</p>
+        </div>
+
+        <div class="field" id="layflat-field" style="display:none;">
+          <button class="btn btn-ghost" id="btn-layflat" title="Rotate the model so its largest flat face becomes the base. Use this when an STL was exported at an angle and none of the axis-aligned Fixed face options line up with the intended base.">Align largest face to base</button>
+          <div class="hint-sm">Rotates the assembly so that its largest flat face is normal to Z and selects the −Z fixed face. The 3D view keeps Y up, so the part can appear on its side. Rebuild the mesh afterward.</div>
+        </div>
+
+        <div class="field mesh-resolution-field">
+          <label for="mesh-res">Mesh resolution <span class="val" id="mesh-res-val">20</span></label>
+          <input type="range" id="mesh-res" min="6" max="100" step="1" value="20" />
+          <div class="range-endpoints"><span>Faster</span><span>Finer mesh</span></div>
+          <div class="hint-sm">Voxels along the longest axis. Compare finer meshes for thin walls.</div>
+        </div>
+        <details class="advanced geometry-notes"><summary>How parts are assembled &amp; meshed</summary><p class="hint-sm">Parts keep their relative imported positions; export them in the same coordinate system. The last-added model supplies the material in overlap regions. Joined voxel regions share nodes and act as bonded material interfaces; sliding and adhesive failure are not modelled. Make every part watertight and inspect the meshed walls and cavities before running.</p></details>
+        <div class="field">
+          <button class="btn btn-primary" id="btn-mesh" disabled>Build mesh</button>
+        </div>
+        <div id="mesh-progress" class="mesh-progress hidden">
+          <div class="mesh-progress-track"><div class="mesh-progress-fill"></div></div>
+          <span class="mesh-progress-label" id="mesh-progress-label">Voxelizing…</span>
+        </div>
+        <div class="kv" id="mesh-stats">
+          <div class="kv-row"><span>Nodes</span><b>—</b></div>
+          <div class="kv-row"><span>Elements</span><b>—</b></div>
+          <div class="kv-row"><span>Surface triangles</span><b>—</b></div>
+          <div class="kv-row"><span>Voxel size</span><b>—</b></div>
+        </div>
+
+
+      </section>
+
+      <!-- Step: CAVITY — auto-detect; user marks pressurised one -->
+      <section class="step-panel hidden" data-pane="cavity">
+        <h2>Pressure &amp; cavities</h2>
+        <p class="hint">
+          Choose the loaded surfaces. Positive cavity pressure inflates; positive outer-skin pressure compresses.
+        </p>
+        <p class="hint-sm">Detected cavities start enabled. Check each pressure target below.</p>
+        <div id="gas-circuits"></div>
+        <div id="shells-list">
+          <p class="hint-sm">Build a mesh to identify the pressure surfaces.</p>
+        </div>
+        <details class="advanced"><summary>Cavity detection &amp; pressure assumptions</summary><p class="hint-sm">Seal each cavity, including inlet ports, in the simulation geometry. Prescribed pressure follows the deformed surface. A gas circuit computes its uniform gauge pressure from the gas amount, temperature and current connected volume. Connecting tubing contributes headspace. Flow resistance is outside this model.</p></details>
+      </section>
+
+      <!-- Step: BC -->
+      <section class="step-panel hidden" data-pane="bc">
+        <h2>Supports &amp; loading</h2>
+        <p class="hint">
+          Fix the mounting end, then choose how the output is measured and loaded.
+        </p>
+        <div class="field">
+          <label for="pin-axis">Fixed face</label>
+          <select id="pin-axis">
+            <option value="-x" selected>−X face</option>
+            <option value="+x">+X face</option>
+            <option value="-y">−Y face</option>
+            <option value="+y">+Y face</option>
+            <option value="-z">−Z face</option>
+            <option value="+z">+Z face</option>
+            <option value="case" hidden>Imported fixed nodes</option><option value="none">None · unanchored</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pin-depth">Fixed depth <span class="val" id="pin-depth-val">5%</span></label>
+          <input type="range" id="pin-depth" min="0" max="20" step="1" value="5" />
+          <div class="hint-sm">Depth is a fraction of the span along the support axis. 0% still fixes the end nodes.</div>
+        </div>
+        <div class="kv">
+          <div class="kv-row"><span>Fixed nodes</span><b id="pin-count">—</b></div>
+        </div>
+        <div class="field"><label for="actuation-axis">Measurement axis</label>
+          <select id="actuation-axis"><option value="auto">Auto · away from fixed face</option>
+          <option value="+x">+X</option><option value="-x">−X</option><option value="+y">+Y</option><option value="-y">−Y</option><option value="+z">+Z</option><option value="-z">−Z</option></select></div>
+        <p class="hint-sm" id="measurement-note"></p>
+        <p id="tip-warning" role="status" hidden></p>
+        <div class="field"><label for="fixture-mode">Output condition</label>
+          <select id="fixture-mode"><option value="free">Free output</option><option value="blocked">Block selected output direction</option><option value="loaded">Apply output load</option></select></div>
+        <p class="hint-sm" id="fixture-note"></p>
+        <div class="field" id="fixture-direction-field"><label for="fixture-axis">Restraint / load direction</label><select id="fixture-axis"><option value="auto">Along measurement axis</option><option value="+x">+X</option><option value="-x">−X</option><option value="+y">+Y</option><option value="-y">−Y</option><option value="+z">+Z</option><option value="-z">−Z</option></select></div>
+        <div class="field" id="fixture-load-field"><label for="fixture-load">Total output load [N]</label><input id="fixture-load" type="number" value="0" step="any" required><div class="hint-sm">A negative force acts opposite the selected direction.</div></div>
+
+        <details class="advanced"><summary>How supports and stroke are measured</summary>
+          <p class="hint-sm">Fixed depth spans at least 0.51 voxel (0.51 times the minimum tetrahedron altitude for imported meshes). An imported node set overrides depth.</p>
+          <p class="hint-sm">The measurement axis selects the two extreme ends of the undeformed mesh. Stroke is the change in centroid separation along this axis, with positive values for extension. Centroids use the original surface areas, or equal node weights where no face triangles exist.</p>
+        </details>
+        <details class="advanced"><summary>Optional unit-cell stacking</summary>
+        <hr/>
+        <p class="hint-sm">
+          Stacking axis: the direction you'll repeat the cell. The solver uses the cut faces along this axis to extract the per-cell rigid transform after solve.
+        </p>
+        <div class="field">
+          <label for="stack-axis">Stacking axis</label>
+          <select id="stack-axis">
+            <option value="+x" selected>+X (cells stack rightward)</option>
+            <option value="-x">−X</option>
+            <option value="+y">+Y</option>
+            <option value="-y">−Y</option>
+            <option value="+z">+Z</option>
+            <option value="-z">−Z</option>
+          </select>
+        </div>
+        <div class="kv">
+          <div class="kv-row"><span>Face pairs</span><b id="pair-count">—</b></div>
+          <div class="kv-row"><span>Cell length</span><b id="cell-length">—</b></div>
+        </div>
+        </details>
+      </section>
+
+      <!-- Step: SOLVE -->
+      <section class="step-panel hidden" data-pane="solve">
+        <div class="step-heading"><h2>Review &amp; run</h2></div>
+        <div id="setup-review" class="setup-review" aria-label="Current simulation setup">
+          <div class="review-row"><div><span>Geometry</span><strong id="review-geometry">No model loaded</strong></div><button type="button" data-review-step="cell" aria-label="Edit geometry">Edit</button></div>
+          <div class="review-row"><div><span>Materials</span><strong id="review-materials">—</strong></div><button type="button" data-review-step="cell" aria-label="Edit materials">Edit</button></div>
+          <div class="review-row"><div><span>Mesh</span><strong id="review-mesh">Not built</strong></div><button type="button" data-review-step="cell" aria-label="Edit mesh resolution">Edit</button></div>
+          <div class="review-row"><div><span>Pressure</span><strong id="review-pressure">Not configured</strong></div><button type="button" data-review-step="cavity" aria-label="Edit pressure">Edit</button></div>
+          <div class="review-row"><div><span>Fixed support</span><strong id="review-supports">Not configured</strong></div><button type="button" data-review-step="bc" aria-label="Edit fixed support">Edit</button></div>
+          <div class="review-row"><div><span>Output face &amp; condition</span><strong id="review-output">Free output</strong></div><button type="button" data-review-step="bc" aria-label="Edit output condition">Edit</button></div>
+        </div>
+        <div class="field">
+          <label for="char-slider">Pressure sweep points <span class="val" id="char-val">1</span></label>
+          <input type="range" id="char-slider" min="1" max="20" step="1" value="1" />
+          <div class="hint-sm" id="sweep-note">Choose one target or a stepped pressure sweep.</div>
+          <details class="advanced"><summary>How a pressure sweep works</summary><p class="hint-sm">The sweep scales all constant targets together, preserving sign. Each point must pass equilibrium checks before advancing. Time-dependent sources keep their own schedules. Run a separate zero-pressure baseline.</p></details>
+        </div>
+        <details class="advanced" open>
+          <summary>Finite-strain formulation</summary>
+          <div class="field">
+            <label for="element-select">Element</label>
+            <select id="element-select">
+              <option value="hex" selected>H8 · Mean dilatation (Q1/P0)</option>
+              <option value="tet">T4 · Linear tetrahedra (P1)</option>
+            </select>
+            <div class="hint-sm" id="element-note"></div>
+          </div>
+          <div class="field">
+            <label class="switch-row">
+              <input type="checkbox" id="static-toggle" checked />
+              <span>Try static equilibrium first</span>
+            </label>
+            <div class="method-preview"><strong id="method-title"></strong><p class="hint-sm" id="method-note"></p></div>
+          </div>
+          <div class="field" id="static-method-field">
+            <label for="static-method">Static method</label>
+            <select id="static-method" aria-describedby="static-method-note">
+              <option value="lbfgs">L-BFGS · reuse tangent</option>
+              <option value="newton">Newton · rebuild tangent</option>
+            </select>
+            <div class="hint-sm" id="static-method-note">L-BFGS reuses tangent information. Newton rebuilds the tangent at each correction.</div>
+          </div>
+        </details>
+        <details class="advanced"><summary>Dynamic relaxation controls</summary>
+        <p class="hint-sm">These settings apply only during dynamic relaxation. Changing mass scale resets the live solution.</p>
+        <div class="field">
+          <label for="ms-slider">Mass scale <span class="val" id="ms-val">100×</span></label>
+          <input type="range" id="ms-slider" min="1" max="1000" step="1" value="100" />
+          <div class="hint-sm">Increases the stable timestep. This changes the relaxation path; confirm force balance and check sensitivity before trusting the result.</div>
+        </div>
+        <div class="field">
+          <label for="damp-slider">Numerical damping [1/s] <span class="val" id="damp-val">100</span></label>
+          <input type="range" id="damp-slider" min="10" max="500" step="10" value="100" />
+          <div class="hint-sm">Suppresses velocity during numerical relaxation. This is not a measured material viscosity; larger values can slow settling as well as reduce oscillation.</div>
+        </div>
+        <div class="field">
+          <label for="ramp-slider">Load ramp steps <span class="val" id="ramp-val">2000</span></label>
+          <input type="range" id="ramp-slider" min="200" max="5000" step="100" value="2000" />
+          <div class="hint-sm">Constant pressures and output forces ramp toward their targets over this many steps.</div>
+        </div>
+        <div class="field">
+          <label for="sub-slider">Steps per animation frame <span class="val" id="sub-val">30</span></label>
+          <input type="range" id="sub-slider" min="1" max="100" step="1" value="30" />
+          <div class="hint-sm">Maximum steps between screen updates. Reduce this for more responsive controls.</div>
+        </div>
+        </details>
+        <details class="advanced">
+          <summary>T4 volumetric averaging · F-bar</summary>
+          <p class="hint-sm" id="fbar-note"></p>
+          <div class="field">
+            <label class="switch-row">
+              <input type="checkbox" id="fbar-toggle" />
+              <span>Enable F-bar volumetric averaging</span>
+            </label>
+            <div class="hint-sm">
+              <p>Experimental averaging can reduce locking but changes stiffness. Compare with H8 and a finer mesh.</p>
+              <p class="fit-warning">Full averaging can destabilize long runs. Detected pressure oscillations trigger a fallback to standard P1.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fbar-blend-slider">Blend factor <span class="val" id="fbar-blend-val">0.70</span></label>
+          <input type="range" id="fbar-blend-slider" min="0.3" max="1.0" step="0.05" value="0.70" />
+            <div class="hint-sm">1.00 uses full averaging. Lower values retain more local volume change. Switch F-bar off for standard P1.</div>
+          </div>
+        </details>
+        <details class="advanced">
+          <summary>Contact between bodies</summary>
+          <p class="hint-sm" id="contact-note"></p>
+          <div class="field">
+            <label class="switch-row">
+              <input type="checkbox" id="contact-toggle" />
+              <span>Enable contact between separate bodies</span>
+            </label>
+            <div class="hint-sm">
+              <p>Experimental frictionless contact between the surfaces of separate bodies. A proximity buffer holds them about 0.6 voxel apart. Walls and folds of one body cannot contact each other in this model.</p>
+              <p style="margin-top: 6px;">Check the result with a finer mesh and a different penalty when contact affects the motion.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contact-penalty-mode">Penalty selection</label>
+            <select id="contact-penalty-mode"><option value="manual" selected>Manual stiffness</option><option value="auto">Automatic from material and mesh</option></select>
+          </div>
+          <div id="contact-auto-info" class="hint-sm" hidden>Automatic contact derives a uniform spring stiffness from the initial Young’s modulus and surface-element dimensions, with a numerical factor of 10. Its contact dashpot is zero. Check sensitivity to the resulting penalty.</div>
+          <div class="field" id="contact-manual-field">
+            <label for="contact-k-slider">Contact stiffness k [N/m] <span class="val" id="contact-k-val">5.0e5</span></label>
+          <input type="range" id="contact-k-slider" min="4" max="7" step="0.25" value="5.7" />
+            <div class="hint-sm">The slider uses a logarithmic scale. Increasing k penalizes proximity-buffer overlap more strongly and can reduce the stable timestep.</div>
+          </div>
+        </details>
+        <details class="advanced"><summary>Live solver diagnostics</summary>
+        <hr/>
+        <div class="kv" id="solve-stats">
+          <div class="kv-row"><span>Status</span><b id="stat-status">IDLE</b></div>
+          <div class="kv-row"><span>Relaxation time [s]</span><b id="stat-time">—</b></div>
+          <div class="kv-row"><span>Relaxation steps</span><b id="stat-steps">—</b></div>
+          <div class="kv-row"><span>Load stage</span><b id="stat-ramp">0%</b></div>
+          <div class="kv-row"><span>Kinetic energy [J]</span><b id="stat-ke">—</b></div>
+          <div class="kv-row"><span>‖f‖∞ [N]</span><b id="stat-fmax">—</b></div>
+          <div class="kv-row"><span>Force residual</span><b id="stat-residual">—</b></div>
+          <div class="kv-row"><span>Relative kinetic energy</span><b id="stat-relative-ke">—</b></div>
+          <div class="kv-row"><span>Relative motion</span><b id="stat-motion">—</b></div>
+          <div class="kv-row"><span>Stable checks</span><b id="stat-hold">—</b></div>
+          <div class="kv-row"><span>Pressure sweep</span><b id="stat-sweep">—</b></div>
+        </div>
+        <p class="hint-sm">Time and steps track numerical relaxation only.</p>
+        </details>
+      </section>
+
+      <!-- Step: STACK -->
+      <section class="step-panel hidden" data-pane="stack">
+        <h2>Stack &amp; extrapolate</h2>
+        <p class="hint">The preview repeats one cell’s motion. All measurements and exports describe the single solved cell.</p>
+        <details class="advanced"><summary>What this preview represents</summary><p class="hint-sm">The pose of cell k repeats the end-face transform T as Tᵏ. This geometric extrapolation does not solve the assembled actuator's force balance, end effects or contact between cells. Extract from an accepted equilibrium before interpreting the repeated shape.</p></details>
+        <div class="field">
+          <button class="btn btn-primary" id="btn-extract" disabled>Extract transform</button>
+          <p class="hint-sm" id="stack-note" role="status"></p>
+        </div>
+        <div class="kv">
+          <div class="kv-row"><span>Per-cell rotation [°]</span><b id="t-angle">—</b></div>
+          <div class="kv-row"><span>Rotation axis</span><b id="t-axis">—</b></div>
+          <div class="kv-row" title="Stretch of a constant-curvature centerline joining the two end-face centroids. This is a fitted cell average, not a material strain."><span>Centerline strain</span><b id="t-strain">—</b></div>
+        </div>
+        <div class="field">
+          <label for="n-cells">Number of cells <span class="val" id="n-cells-val">8</span></label>
+          <input type="range" id="n-cells" min="1" max="32" step="1" value="8" />
+        </div>
+        <div class="field">
+          <button class="btn btn-primary" id="btn-stack" disabled>Render stack</button>
+          <button class="btn btn-ghost"   id="btn-unstack" disabled>Show single cell</button>
+        </div>
+        <div class="kv">
+          <div class="kv-row"><span>Sum of rotations [°]</span><b id="t-total-angle">—</b></div>
+          <div class="kv-row"><span>Tip displacement [mm]</span><b id="t-tip">—</b></div>
+        </div>
+      </section>
+      <div id="setup-nav" class="setup-nav" aria-label="Step navigation">
+        <button type="button" class="btn btn-ghost" id="setup-back" disabled>Back</button>
+        <button type="button" class="btn btn-primary" id="setup-next">Continue</button>
+      </div>
+    </aside>
+
+    <!-- ──── Centre: 3-D viewport ───────────────────────────────── -->
+    <div class="graphics-column">
+    <section class="viewport" aria-label="Interactive 3D actuator view">
+      <div class="viewport-overlay">
+        <div class="vp-corner-tl">
+          <div class="watermark"><span data-icon="cube"></span>3D view</div>
+          <div class="watermark-sub" id="wm-state">No model loaded</div>
+        </div>
+        <div class="vp-corner-tr">
+          <div class="vp-buttons">
+            <button class="vp-btn" id="btn-fit" title="Fit the model to the view (F)" aria-label="Fit view"><span data-icon="fit"></span></button>
+            <button class="vp-btn focus-button" id="btn-focus" aria-pressed="false" aria-label="Toggle focus view" title="Focus 3D view">Focus</button>
+            <button class="vp-btn" data-view="iso" title="Isometric">Iso</button>
+            <button class="vp-btn" data-view="front">Front</button>
+            <button class="vp-btn" data-view="top">Top</button>
+            <button class="vp-btn" data-view="side">Side</button>
+          </div>
+          <div class="vp-buttons">
+            <button class="vp-btn vp-tool" data-tool="distance" title="Pick two surface points to measure the distance between them"><span data-icon="ruler"></span><span>Distance</span></button>
+            <button class="vp-btn vp-tool" data-tool="curvature" title="Pick three surface points to fit a circle and report curvature κ and radius R"><span data-icon="arc"></span><span>Curvature</span></button>
+          </div>
+        </div>
+        <div class="vp-quick-toggles" aria-label="Quick view layers">
+          <button class="vp-btn" id="view-reference" aria-pressed="false" title="Show the undeformed reference"><span data-icon="cube"></span><span>Reference</span></button>
+          <button class="vp-btn" id="view-edges" aria-pressed="true" title="Show mesh edges"><span data-icon="mesh"></span><span>Mesh edges</span></button>
+          <button class="vp-btn" id="view-pressure" aria-pressed="true" title="Show pressure surfaces"><span data-icon="pressure"></span><span>Pressure</span></button>
+        </div>
+        <div class="vp-corner-bl">
+          <div class="legend">
+            <div class="legend-title">Von Mises stress [kPa]</div>
+            <canvas id="legend-bar" width="240" height="14" aria-hidden="true"></canvas>
+            <div class="legend-scale">
+              <span id="legend-min">0</span>
+              <span id="legend-max">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="vp-corner-br">
+          <details class="display-menu"><summary><span data-icon="layers"></span>View layers</summary><div class="display-options">
+            <label><input type="checkbox" id="opt-edges" checked /> Mesh edges</label>
+            <label><input type="checkbox" id="opt-original" /> Undeformed reference</label>
+            <label><input type="checkbox" id="opt-axes" checked /> Coordinate axes</label>
+            <label><input type="checkbox" id="opt-scale" checked /> Scale ruler</label>
+            <label><input type="checkbox" id="opt-pinned" checked /> Fixed nodes</label>
+            <label><input type="checkbox" id="opt-cavity" checked /> Pressure surfaces</label>
+            <label><input type="checkbox" id="opt-layers" checked /> Materials</label>
+          </div></details>
+        </div>
+      </div>
+      <button type="button" id="return-cell" class="btn btn-ghost" hidden>Back to solved cell</button>
+      <div id="plot-tools" hidden>
+        <select aria-label="Result field" id="field-colour" title="Nodal color map">
+          <option value="vm">von Mises · kPa</option>
+          <option value="u">Displacement · mm</option>
+          <option value="x">X displacement · mm</option>
+          <option value="y">Y displacement · mm</option>
+          <option value="z">Z displacement · mm</option>
+        </select>
+        <button id="section-toggle" aria-controls="section-controls" aria-pressed="false" title="Clip the surface to expose the cavity"><span data-icon="section"></span><span>Section</span></button>
+        <div id="section-controls" hidden>
+          <label>Cut normal <select id="section-axis"><option>X</option><option>Y</option><option selected>Z</option></select></label>
+          <button id="section-flip" aria-pressed="false" title="Reverse the visible side">Flip</button>
+          <input aria-label="Cut position" id="section-position" type="range" min="1" max="99" value="50">
+          <output for="section-position" id="section-offset"></output>
+          <small>Surface cutaway · probes hidden</small>
+        </div>
+      </div>
+      <div id="viewport-canvas" tabindex="0" role="application" aria-label="3D view. Drag to orbit, F to fit, Space to run or pause."></div>
+      <div id="empty-state" class="empty-state">
+        <div class="launch-surface">
+          <div class="intro">
+            <div class="intro-text" role="group" aria-labelledby="start-heading">
+              <span class="launch-kicker"><span data-icon="hex"></span>Soft robotics workbench</span>
+              <h2 id="start-heading">Start a study</h2>
+              <p id="guide-promise">Explore the 40 × 20 mm Ecoflex 00-30 bellows at 1–4 kPa. The guide uses grid 50 with gravity off. The preview shows the six saved test runs.</p>
+              <button type="button" id="launch-tour" aria-describedby="guide-promise"><span data-icon="play"></span>Start guided study</button>
+              <div class="file-divider">Or use your own files</div>
+              <div class="open-tools">
+                <button id="quick-import"><span data-icon="upload"></span>Import STL</button>
+                <button id="start-case"><span data-icon="folder"></span>Open case</button>
+              </div>
+              <p class="drop-invite">Drop STL parts or a JSON case anywhere.</p>
+            </div>
+            <div class="example-view" id="bellows-view">
+              <canvas id="live-sample" tabindex="0" role="img" aria-label="Linear actuator test preview. Drag or use the arrow keys to rotate. Double click or press Home to reset."></canvas>
+              <div class="sample-label">
+                <span data-icon="rotate"></span>Drag to rotate
+                <button id="sample-reset" title="Reset preview orientation" aria-label="Reset preview orientation"><span data-icon="reset"></span></button>
+              </div>
+            </div>
+            <div class="preview-data" role="group" aria-labelledby="preview-title">
+              <div id="preview-title">Saved results</div>
+              <div class="preview-heading"><select id="sample-model" aria-label="Preview model"><option value="bellows">Linear test</option><option value="bending">Bending test</option></select><span title="Eight-node hexahedral elements">H8</span></div>
+              <div class="sample-pressure"><label for="sample-load">Peak gauge</label><output id="sample-kpa" for="sample-load">—</output></div>
+              <input id="sample-load" type="range" min="1" max="4" step="1" value="4" aria-label="Peak reading" disabled>
+              <div class="sample-bounds" id="sample-labels"></div>
+              <div class="preview-result">
+                <div class="preview-units">Predicted lift</div>
+                <div id="sample-stroke" aria-live="polite">—</div>
+                <div id="test-measure" hidden><span>Measured lift</span><strong id="test-lift"></strong></div>
+                <div id="test-protocol" hidden>Grid 80 · gravity on</div>
+              </div>
+              <div class="sample-field"><span>Displacement · mm</span><div class="sample-gradient"></div><div class="sample-bounds"><span>0</span><span id="sample-max">—</span></div></div>
+            </div>
+          </div>
+          <div class="demo-title"><h3 id="demo-heading">Open a test</h3></div>
+          <div class="study-cards" role="group" aria-labelledby="demo-heading">
+            <button class="study" id="quick-bellows">
+              <span class="study-image"><canvas id="sample-bellows"></canvas></span>
+              <span class="study-info"><strong>Linear actuator test</strong><small>Ecoflex 00-30 · 1–4 kPa</small></span>
+              <span data-icon="arrow"></span>
+            </button>
+            <button class="study" id="quick-bending">
+              <span class="study-image"><canvas id="sample-bending"></canvas></span>
+              <span class="study-info"><strong>Bending actuator test</strong><small>Ecoflex 00-30 + Mold Star 30 · 7.651 kPa</small></span>
+              <span data-icon="arrow"></span>
+            </button>
+          </div>
+          <div class="launch-foot">
+            <button id="new-study-setup"><span data-icon="plus"></span>Blank workspace</button>
+            <button id="launch-help"><span data-icon="book"></span>Workbench guide</button>
+            <span class="local-note"><span data-icon="shield"></span>Files stay on this device</span>
+          </div>
+        </div>
+      </div>
+      <div class="viewport-help">Drag to orbit · scroll to zoom · right-drag to pan</div>
+    </section>
+
+    <section id="monitor" aria-label="Solver monitor">
+      <div class="monitor-tabs">
+        <button data-monitor="messages" aria-pressed="false" aria-controls="logbox"><span data-icon="console"></span>Messages <small id="message-count"></small></button>
+        <button data-monitor="checks" aria-pressed="false" aria-controls="monitor-checks"><span data-icon="chart"></span>Convergence</button>
+        <button data-monitor="table" aria-pressed="false" aria-controls="monitor-table"><span data-icon="table"></span>Samples</button>
+        <span id="monitor-mode"></span><button id="toggle-monitor" aria-controls="monitor-body" aria-label="Toggle solver monitor" aria-expanded="false">⌃</button>
+      </div>
+      <div class="monitor-body" id="monitor-body" hidden>
+        <div id="logbox" class="logbox" aria-label="Activity log"></div>
+        <div id="monitor-checks" hidden>
+          <div><span>Method</span><strong id="mc-method"></strong></div>
+          <div><span>Force residual</span><strong id="mc-residual"></strong></div>
+          <div><span>Minimum det F</span><strong id="mc-j"></strong></div>
+          <div><span>Invalid elements</span><strong id="mc-invalid"></strong></div>
+          <p id="mc-detail"></p>
+        </div>
+        <div id="monitor-table" hidden><table><thead><tr>
+          <th>Step</th><th>Pressure (kPa)</th><th>Stroke (mm)</th><th>κ (1/m)</th><th>State</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+    </div>
+    <!-- ──── Right rail: log + readouts ─────────────────────────── -->
+    <aside class="panel panel-right" id="results-panel" aria-label="Simulation results">
+      <div class="panel-title-row"><h2>Results</h2><span class="panel-eyebrow" id="result-method">Live readout</span><button class="close-panel" type="button" aria-label="Close results panel">×</button></div>
+      <div class="result-state" role="status"><strong id="result-status">Waiting for a model</strong><p id="result-status-detail">Build the mesh, set pressure and supports, then run the solver.</p></div>
+      <details class="advanced" id="result-diagnostics"><summary>Convergence checks</summary>
+        <p class="hint-sm" id="result-diagnostics-detail">Run the solver to check force balance, motion and kinetic energy.</p>
+        <div class="kv">
+          <div class="kv-row"><span>Force residual</span><b id="result-force-check">—</b></div>
+          <div class="kv-row"><span>Kinetic energy</span><b id="result-kinetic-check">—</b></div>
+          <div class="kv-row"><span>Motion per step</span><b id="result-motion-check">—</b></div>
+          <div class="kv-row"><span>Consecutive passing steps</span><b id="result-hold-check">—</b></div>
+          <div class="kv-row"><span>Load readiness</span><b id="result-load-check">—</b></div>
+          <div class="kv-row"><span>Invalid elements</span><b id="result-invalid-check">—</b></div>
+        </div>
+        <p class="hint-sm" id="result-criteria">Residuals are dimensionless. Compare against a finer mesh and independent measurements.</p>
+      </details>
+      <details class="advanced" id="result-advisory" hidden>
+        <summary>Material warnings</summary>
+        <ul></ul>
+        <p class="hint-sm">These warnings concern the local material law at the final state. They leave stability unverified. They do not show that the part fails. Check the strain range of the material fit, or compare a second fit or a lower pressure.</p>
+      </details>
+      <div class="result-metrics">
+        <div class="metric-card pressure-metric"><span>Gauge pressure</span><b id="ro-pressure">— kPa</b><small class="metric-sub"><span id="ro-target-label">Final target</span> <span id="ro-target-pressure">— kPa</span></small><small class="metric-sub hidden" id="ro-plateau-pressure"></small></div>
+        <div class="metric-card" id="stroke-metric" hidden><span>Axial stroke</span></div>
+        <div class="metric-card" id="drift-metric" title="Magnitude of tip displacement perpendicular to the actuation axis, measured relative to the base">
+          <span><svg class="result-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16M4 21h16M12 6v12M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>Lateral tip travel</span><b id="ro-drift">— mm</b>
+        </div>
+        <div class="metric-card" id="rotation-metric" title="Angle between the output face normal and the actuation axis"><span>Tip rotation</span><b id="ro-tip-angle">—</b></div>
+        <div class="metric-card" id="force-metric"><span>Blocked force</span><b id="ro-output-force">— N</b></div>
+      </div>
+      <p class="metric-helper" id="metric-helper">Response is measured relative to the undeformed geometry.</p>
+      <p class="pressure-disclosure">The readout and plot use the signed pressure with the largest magnitude across active surfaces.</p>
+
+      <h2 class="section-heading" id="response-heading">Pressure response</h2>
+      <div class="analysis-panel">
+        <div class="roc-mode-row"><div class="roc-mode-toggle" id="roc-mode-toggle" role="group" aria-label="Response plot">
+          <button type="button" class="roc-mode-btn" data-mode="rotation" title="Unsigned rotation of the tip-face normal from the actuation axis, in degrees">Tip rotation</button>
+          <button type="button" class="roc-mode-btn active" data-mode="bending" title="Three-point curvature against pressure">Curvature</button>
+          <button type="button" class="roc-mode-btn" data-mode="linear" title="Signed axial stroke against pressure">Stroke</button>
+        </div></div>
+        <canvas id="roc-canvas" width="260" height="160" aria-label="Actuator response against pressure"></canvas>
+        <p class="chart-caption" id="chart-caption">Live pressure–response trajectory</p>
+        <div class="roc-controls">
+          <button id="btn-roc-export" class="btn-tiny">Export CSV</button>
+          <button id="btn-roc-reset" class="btn-tiny" title="Clear plotted samples">Clear plot</button>
+          <label class="roc-dedupe-label" title="Latest recorded sample at each pressure. CSV exports the stored trajectory."><input id="roc-dedupe" type="checkbox" checked> Latest at each pressure</label>
+        </div>
+      </div>
+      <div class="result-actions"><label for="run-name">Run name <span class="hint-sm">(optional)</span></label><input id="run-name" type="text" placeholder="e.g. Linear test · 4 kPa" maxlength="100" /><button id="btn-save-run" class="btn btn-primary wide" disabled>Save run</button><p id="save-run-feedback" role="status"></p></div>
+      <div id="field-recording-panel"></div>
+      <details class="advanced" id="contact-readouts" hidden><summary>Inter-shell contact diagnostics</summary>
+        <div class="kv">
+          <div class="kv-row"><span>Penalty stiffness</span><b id="ro-contact-stiffness">—</b></div>
+          <div class="kv-row"><span>Active node–triangle interactions</span><b id="ro-contact-count">—</b></div>
+          <div class="kv-row"><span>Deepest buffer overlap</span><b id="ro-contact-overlap">—</b></div>
+        </div>
+        <p class="hint-sm">The last force assembly counts nodes within the search radius of a triangle on another shell. Overlap measures radius minus unsigned distance. Signed surface penetration is unavailable.</p>
+      </details>
+      <div id="stress-launch" hidden>
+        <button type="button" id="btn-inspect-stress" class="btn btn-ghost wide" aria-haspopup="dialog" aria-controls="stress-dialog">Inspect stress by element</button>
+        <p id="stress-reason" role="status" class="hint-sm" hidden></p>
+      </div>
+      <details class="advanced"><summary>Shape &amp; stress details</summary>
+        <div class="kv">
+          <div class="kv-row" hidden><span>3-point curvature κ</span><b id="ro-curvature">— 1/m</b></div>
+          <div class="kv-row" hidden><span>Bend radius</span><b id="ro-radius">— mm</b></div>
+          <div class="kv-row" id="travel-detail"><span>Axial stroke</span><b id="ro-stroke">— mm</b></div>
+          <div class="kv-row"><span>Max displacement</span><b id="ro-umax">—</b></div>
+          <div class="kv-row"><span>Element mean von Mises</span><b id="ro-vmmean">—</b></div>
+          <div class="kv-row"><span>Element peak von Mises</span><b id="ro-vmmax">—</b></div>
+        </div>
+        <p class="hint-sm" id="stress-note"></p>
+        <p class="hint-sm">The viewport interpolates nodal stress. Equivalent Cauchy stress alone cannot predict elastomer rupture.</p>
+      </details>
+      <details class="advanced"><summary>Mesh health &amp; performance</summary>
+        <div class="kv">
+          <div class="kv-row"><span>Min det F</span><b id="ro-jmin">—</b></div>
+          <div class="kv-row"><span>Max det F</span><b id="ro-jmax">—</b></div>
+          <div class="kv-row"><span>Invalid det F</span><b id="ro-inv">—</b></div>
+          <div class="kv-row"><span>Frames / second</span><b id="ro-fps">—</b></div>
+          <div class="kv-row"><span>Step time</span><b id="ro-steptime">—</b></div>
+          <div class="kv-row"><span>Memory</span><b id="ro-mem">—</b></div>
+        </div>
+        <p class="hint-sm">J = det F is the local volume ratio at the last force evaluation. J = 1 preserves volume. Nonpositive or nonfinite J invalidates an element. H8 extrema sample all eight Gauss points.</p>
+      </details>
+
+    </aside>
+  </main>
+
+  <button id="panel-backdrop" aria-label="Close side panel" tabindex="-1"></button>
+
+  <!-- Status bar -->
+  <footer class="statusbar">
+    <div class="sb-l">
+      <span class="sb-dot"></span><span id="sb-status">Ready. Choose a test or import STL parts to begin.</span>
+    </div>
+    <div class="sb-r">
+      <span class="identity">Sigma</span><span id="mesh-summary"></span><span class="sb-mode" id="sb-mode">IDLE</span>
+    </div>
+  </footer>
+
+  <!-- Custom material editor modal -->
+  <div class="modal-backdrop hidden" id="material-modal-backdrop">
+    <div class="modal" id="material-modal" role="dialog" aria-modal="true" aria-labelledby="material-modal-title">
+      <div class="modal-head">
+        <h3 id="material-modal-title">New custom Ogden material</h3>
+        <button class="modal-close" id="material-modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="mat-intro" class="hint-sm"></p>
+        <div class="field">
+          <label for="mat-name">Material name</label>
+          <input type="text" id="mat-name" required placeholder="Example — Batch 03, uniaxial fit" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="mat-density">Density <span class="unit">[kg/m³]</span></label>
+          <input type="number" id="mat-density" value="1080" required step="any" min="0" />
+          </div>
+          <div class="field">
+            <label for="mat-bulk">Bulk modulus K <span class="unit">[Pa]</span></label>
+          <input type="number" id="mat-bulk" value="2e7" required step="any" min="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="mat-convention">Coefficient convention</label>
+          <select id="mat-convention"><option value="ogden-original">Original Ogden · μ/α · G₀ = ½Σμα</option><option value="abaqus">Abaqus · 2μ/α² · G₀ = Σμ</option></select>
+          <div class="hint-sm">Choose the convention in your source. Switching keeps the numbers and changes their meaning.</div>
+          <div class="term-heading">Ogden coefficients <span>1 MPa = 1,000,000 Pa</span></div>
+          <div id="mat-terms-list"></div>
+          <button class="btn btn-ghost btn-sm" id="mat-add-term">+ Add term</button>
+        </div>
+        <div class="field kv-readout" aria-live="polite">
+          <div class="kv-row"><span>Initial shear G₀ [kPa]</span><b id="mat-mueff-readout">—</b></div>
+          <div class="kv-row"><span>Initial Young’s modulus E₀ [kPa]</span><b id="mat-shore-readout">—</b></div><div id="mat-error" role="alert"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="mat-cancel">Cancel</button>
+        <button class="btn btn-primary" id="mat-save">Save &amp; apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Run Analyser modal ───────────────────────────────────── -->
+  <div id="analyse-modal" class="analyse-modal hidden" aria-hidden="true">
+    <div class="analyse-backdrop" id="analyse-backdrop"></div>
+    <div class="analyse-dialog" role="dialog" aria-modal="true" aria-labelledby="analyse-title">
+      <div class="analyse-head">
+        <h2 id="analyse-title">Compare saved runs</h2>
+        <div class="analyse-axis-picker">
+          <label><input type="radio" name="analyse-y" value="kappa" checked /> κ (1/m)</label>
+          <label><input type="radio" name="analyse-y" value="radius" /> R (mm)</label>
+          <label><input type="radio" name="analyse-y" value="rotation" /> Tip rotation (°)</label>
+          <label><input type="radio" name="analyse-y" value="stroke" /> Stroke (mm)</label>
+          <label><input type="radio" name="analyse-y" value="force" /> Force (N)</label>
+          <label><input type="radio" name="analyse-y" value="vmMean" /> Mean stress</label>
+          <label><input type="radio" name="analyse-y" value="vmPeak" /> Peak stress</label>
+        </div>
+        <button class="analyse-close" id="analyse-close" aria-label="Close">×</button>
+      </div>
+      <div class="analyse-body">
+        <canvas id="analyse-canvas" width="800" height="480"></canvas>
+        <div class="analyse-sidebar">
+          <h3>Saved runs</h3>
+          <div id="analyse-runlist" class="analyse-runlist">
+            <p class="hint-sm">No saved runs yet. After a simulation completes, choose <b>Save run</b> to add it here.</p>
+          </div>
+          <div class="analyse-actions">
+            <button id="btn-analyse-save" class="btn-tiny">Save current run</button>
+            <button id="btn-analyse-clear" class="btn-tiny">Clear saved runs</button>
+            <button id="btn-analyse-export" class="btn-tiny">Export CSV</button>
+          </div>
+          <p id="analyse-feedback" role="status"></p>
+          <p class="hint-sm">
+            Each run captures the live pressure-response trajectory
+            from the most recent simulation. Save a run, change a design
+            parameter (material, pressure, geometry), run again, save
+            again, and compare. Useful for A/B testing strain-limiter
+            thickness, chamber count, or material substitutions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/editor.js"></script>
+  <script type="module" src="src/ui/ui-help.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+#stress-launch {margin:6px 0 12px}
+#stress-launch[hidden],#stress-dialog [hidden] {display:none!important}
+#stress-launch .btn {width:100%}
+#stress-launch p {margin:4px 0}
+#stress-dialog {width:min(950px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:1px solid var(--border);border-radius:var(--radius-dialog);color:var(--text);background:var(--bg-1);box-shadow:var(--dialog-shadow);font:13px/1.45 var(--sans)}
+#stress-dialog::backdrop {background:var(--scrim)}
+#stress-dialog :is(header,footer),.si-tools,.si-picker,#stress-values>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#stress-dialog header {padding:15px 21px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-1);z-index:1}
+#stress-dialog h2 {font:650 19px/1.4 var(--sans);letter-spacing:-.02em;color:var(--text)}
+#stress-body,#stress-wait {padding:16px 21px 18px}
+#stress-dialog :is(p,footer span,#stress-average){font-size:12px;color:var(--text-faint);overflow-wrap:anywhere}
+.si-tools {flex-wrap:wrap;margin-bottom:14px}
+.si-tools label,.si-cut label {display:flex;align-items:center;gap:7px}
+.si-tools input {accent-color:var(--accent)}
+.si-switch {display:flex;gap:3px;border-radius:8px;background:var(--bg-2);padding:3px}
+.si-switch button {background:transparent;color:var(--text-dim);font:600 12px var(--sans);padding:9px 13px;border:none;border-radius:5px;cursor:pointer}
+.si-switch button[aria-pressed=true] {color:var(--accent);box-shadow:var(--lift);background:var(--bg-1)}
+.si-switch button:hover {color:var(--accent)}
+.si-layout {display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:19px}
+.si-layout section,.si-layout aside {min-width:0}
+.si-canvas {position:relative;border:1px solid var(--border);border-radius:var(--radius-panel);overflow:hidden;background-color:var(--surface);background-image:radial-gradient(color-mix(in srgb,var(--border-strong) 30%,transparent) .75px,transparent .9px);background-size:17px 17px}
+#stress-map {display:block;width:100%;height:clamp(330px,45vh,460px);cursor:crosshair}
+.si-tag,#stress-key {position:absolute;left:12px;color:var(--text-dim);background:var(--bg-1);padding:4px 9px;border:1px solid var(--border);border-radius:6px;pointer-events:none;font:11px/1.4 var(--mono)}
+.si-tag {top:10px;white-space:pre-wrap}
+#stress-key {bottom:10px}
+#stress-key div {display:flex;align-items:center;gap:9px}
+#stress-key b {font:600 11px/1.5 var(--sans)}
+#stress-key i {width:clamp(86px,10vw,130px);height:6px;border-radius:3px}
+.si-cut {display:grid;grid-template-columns:auto minmax(45px,1fr) auto;align-items:center;gap:12px;padding-top:10px}
+.si-cut output {text-align:right;min-width:70px;font:12px var(--mono)}
+.si-cut input {width:100%;min-width:0;accent-color:var(--accent)}
+.si-cut select,#stress-index {width:auto;color:var(--text);background:var(--bg-1);font:13px var(--mono);padding:6px 8px;border:1px solid var(--border-strong);border-radius:5px}
+#stress-index {max-width:108px}
+#stress-dialog h3 {font:650 15px/1.5 var(--sans);margin:2px 0 12px;color:var(--text);letter-spacing:0;text-transform:none}
+#stress-material {margin:7px 0 12px}
+#stress-values {font-size:12px;margin:10px 0 14px}
+#stress-values>div {padding:9px 0;border-bottom:1px solid var(--border)}
+#stress-values b {font:600 12px/1.5 var(--mono)}
+#stress-find {width:100%}
+#stress-average {margin-top:11px}
+#stress-help {margin:14px 0}
+#stress-dialog footer {border-top:1px solid var(--border);padding-top:14px;flex-wrap:wrap}
+#stress-dialog footer .btn {white-space:nowrap;margin-left:auto}
+@media(max-width:720px){
+  #stress-dialog :is(header,#stress-body,#stress-wait) {padding:12px}
+  #stress-dialog h2 {font-size:16px}
+  .si-layout {grid-template-columns:minmax(0,1fr);gap:10px}
+  .si-tools {gap:9px}
+  .si-switch button {padding:9px 10px}
+  .si-cut {gap:6px}
+  #stress-map {height:clamp(260px,39vh,355px)}
+  #stress-dialog h3 {margin-bottom:6px}
+}

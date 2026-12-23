@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "linear-test",
+  "name": "Linear actuator test",
+  "stlUnits": "mm",
+  "axis": "+z",
+  "pinAxis": "-z",
+  "mode": "linear",
+  "dimensionsMM": {
+    "outerDiameter": 40,
+    "height": 20,
+    "upperWall": 1.8,
+    "lowerWall": 2.4,
+    "centralCap": 4,
+    "recessDiameter": 9,
+    "approximateRecessDepth": 1
+  },
+  "defaults": {
+    "profile": "linear-test",
+    "resolution": 50,
+    "element": "hex",
+    "pressureKPa": 4,
+    "points": 4,
+    "static": true,
+    "method": "lbfgs",
+    "gravity": [
+      0,
+      0,
+      0
+    ],
+    "damping": 40,
+    "rampSteps": 1500,
+    "massScale": 100,
+    "pinDepthPercent": 0,
+    "fixture": "free",
+    "fBar": false,
+    "contact": false,
+    "view": "linear",
+    "showReference": true,
+    "showEdges": false,
+    "plot": "linear"
+  },
+  "expectedPressureCavities": 1,
+  "layers": [
+    {
+      "file": "Bellows.stl",
+      "materialKey": "ecoflex_00_30_yeoh_y2",
+      "materialParameters": {
+        "name": "Ecoflex 00-30 · Yeoh Y2",
+        "model": "yeoh",
+        "energyModel": "yeoh-isochoric",
+        "coefficients": [
+          21500,
+          -72.80618670635745,
+          21.161945545544977
+        ],
+        "bulk": 4300000,
+        "density": 1070,
+        "densitySource": "Smooth-On product specific gravity. https://www.smooth-on.com/products/ecoflex-00-30/",
+        "bulkAssumption": "K (ln J)² / 2 uses the same bulk modulus as the corresponding Roels preset.",
+        "source": "Sigma approximation of Roels et al. (2026), Table 2, Ogden response. DOI 10.1002/aisy.202500699.",
+        "sourceParameters": {
+          "model": "Yeoh",
+          "series": "Y2",
+          "coefficients": [
+            21500,
+            -72.80618670635745,
+            21.161945545544977
+          ],
+          "units": "Pa",
+          "doi": "10.1002/aisy.202500699",
+          "target": "ecoflex_00_30_roels2026",
+          "rmsPa": 169.59075212681455,
+          "stretchRange": [
+            0.75,
+            2.5
+          ],
+          "samples": 176
+        },
+        "calibrationStatus": "Y2 matches the initial shear modulus of the Roels Ogden fit. It uses simulated stresses only.",
+        "modelNotes": "C₁₀ = G₀/2. C₂₀ and C₃₀ minimise the squared difference in incompressible uniaxial nominal stress at 176 equally spaced stretches from 0.75 to 2.50, with C₃₀ ≥ 0. RMS difference 0.170 kPa.",
+        "validity": "Matching initial stiffness does not ensure agreement at finite strain or under multiaxial loading.",
+        "notice": "Y2 matches Roels’ initial shear modulus. The RMS stress difference from the Ogden curve is 0.170 kPa over λ = 0.75–2.50."
+      },
+      "sha256": "f021d17332ac90f2d232c98ecf4b28a8c55a9bb23305b840376378c524b38be8"
+    }
+  ],
+  "notes": "Reconstructed 40 × 20 mm Ecoflex 00-30 bellows with the Yeoh Y2 fit. The editor uses grid 50 and zero gravity. The six stored test results use grid 80 and measure projected lift from the gravity-settled shape.",
+  "status": "Study reconstruction. The editable example uses browser settings. See README.md for measurement and loading differences.",
+  "reference": {
+    "grid": 80,
+    "H8": 76352,
+    "gravity": true,
+    "measurement": "Added projected cap lift over the central 10 mm",
+    "runs": 6,
+    "specimens": 2,
+    "data": "linear-pairs.csv"
+  }
+}
